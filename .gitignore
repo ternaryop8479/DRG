@@ -1,0 +1,7 @@
+# LSP配置
+.clang*
+.cache/
+
+# Hidden or deprecated
+.hidden/
+.deprecated/
