@@ -22,7 +22,6 @@ typedef unsigned long long u64;
 typedef float f32;
 typedef double f64;
 typedef long double f128;
-typedef u64 szt;
 
 // 数值常量
 constexpr f32 EPSILON32 = 1e-6f;
