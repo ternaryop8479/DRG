@@ -8,8 +8,8 @@
 #ifndef LRMT_INCLUDE_TRAIN_CONFIG_H
 #define LRMT_INCLUDE_TRAIN_CONFIG_H
 
-#include "lrmt/basic/types.h"
 #include "lrmt/basic/metric.h"
+#include "lrmt/basic/types.h"
 
 namespace lrmt {
 
