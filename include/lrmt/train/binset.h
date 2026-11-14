@@ -65,6 +65,6 @@ private:
 	std::vector<u32> val_rows_; ///< 验证集的标签/数据行编号
 };
 
-}
+} // namespace lrmt
 
-#endif
+#endif // LRMT_INCLUDE_TRAIN_BINSET_H

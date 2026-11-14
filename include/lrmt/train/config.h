@@ -58,4 +58,4 @@ struct TrainingConfig {
 
 } // namespace lrmt
 
-#endif
+#endif // LRMT_INCLUDE_TRAIN_CONFIG_H
