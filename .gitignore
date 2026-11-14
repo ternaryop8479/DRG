@@ -2,6 +2,7 @@
 .clang*
 .cache/
 
-# Hidden or deprecated
+# Hidden or deprecated or experiments
 .hidden/
 .deprecated/
+.experiments/
