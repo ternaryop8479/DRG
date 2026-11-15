@@ -77,7 +77,9 @@ inline bool BitSet::test(u32 i) const {
 }
 
 inline u32 BitSet::next(u32 i) const {
-	assert(i < n_bits_);
+	if(i >= n_bits_) {
+		return INVALID_NUM;
+	}
 	u32 wi = i >> 6;
 	u64 w = bits_[wi] & (~0ULL << (i & 63));
 	while (wi < bits_.size()) {
