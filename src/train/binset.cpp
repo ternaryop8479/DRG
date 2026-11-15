@@ -6,8 +6,8 @@
  */
 
 #include "lrmt/train/binset.h"
-#include <cassert>
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 
 namespace lrmt {
