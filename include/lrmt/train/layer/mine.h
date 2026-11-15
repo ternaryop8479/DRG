@@ -1,5 +1,5 @@
 /**
- * @file lbfgs.h
+ * @file mine.h
  * @brief 每层规则挖掘方法声明
  * @author ternaryop8479
  * @date 2026-11-15
