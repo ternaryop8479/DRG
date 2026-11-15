@@ -80,6 +80,15 @@ namespace lbfgs_callback {
 
 } // namespace lbfgs_callback
 
+/**
+ * @brief 在每层内对LayerContext中的新规则进行调参
+ * @param[in] config 训练超参数&配置
+ * @param[in] binset 分桶后的数据集
+ * @param[in] ruleset 已经训练完成的规则集
+ * @param[out] context 每层上下文，新规则的参数会被写入此处
+ */
+void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
+
 } // namespace lrmt
 
 #endif // LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H
