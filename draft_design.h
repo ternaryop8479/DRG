@@ -176,8 +176,8 @@ struct LayerContext {
 	std::vector<f64> new_rules_w; ///< 本层新挖掘出的规则的权重
 };
 
-// 全局信息初始化(初始化首层LayerContext及RuleSet，同时计算config中的自动参数)
-bool initialize(const BinSet &binset, TrainingConfig &config, RuleSet &ruleset, LayerContext &context);
+// 全局信息初始化(初始化首层LayerContext及RuleSet)
+bool initialize(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
 
 // 每层挖掘任务(将挖掘输出写入至LayerContext.new_rules)
 void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
