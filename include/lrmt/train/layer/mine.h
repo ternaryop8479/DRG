@@ -1,6 +1,6 @@
 /**
  * @file lbfgs.h
- * @brief libLBFGS相关的代码封装和callback
+ * @brief 每层规则挖掘方法声明
  * @author ternaryop8479
  * @date 2026-11-15
  */
