@@ -13,8 +13,10 @@
 #include "lrmt/train/common.h"
 #include "lrmt/train/config.h"
 #include <cmath>
-#include <lbfgs.h>
 #include <vector>
+extern "C" {
+#include <lbfgs.h>
+}
 
 namespace lrmt {
 
