@@ -57,7 +57,7 @@ private:
 	u32 num_features_ = 0; ///< 特征数量
 	std::vector<u32> bins_; ///< bins_[sample * num_features_ + feature] = "样本sample的特征feature的桶编号"
 	std::vector<std::vector<f32>> cuts_; ///< 点分箱时每个点的值或等频分箱时的切点
-	std::vector<u32> n_valid_bin_; ///< 有效桶数(不含缺省桶)
+	std::vector<u32> n_valid_bin_; ///< 有效桶数
 	std::vector<bool> is_exact_; ///< 是否使用点分箱
 	std::vector<u32> bin_offset_; ///< 每个特征的桶的起始bin index(每个特征的所有bin的bin index全部连续)
 	std::vector<f32> labels_; ///< 数据集中每个样本的标签
