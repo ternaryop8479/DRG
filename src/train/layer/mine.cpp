@@ -52,7 +52,7 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 	}
 
 	// 损失函数一阶/二阶导g_train / h_train
-	std::vector<f32> label(n_train); ///< 训练集样本标签集y
+	std::vector<f32> label(n_train); ///< 训练集样本标签y
 	for (u32 i = 0; i < n_train; ++i) {
 		label[i] = binset.label(tr[i]);
 	}
@@ -88,16 +88,16 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 		}
 	}
 
-	///< FIM的单个候选项
+	// FIM的单个候选项
 	struct Candidate {
 		u32 rule_id;
 		u32 support;
 	};
 
-	const f64 lam = config.lambda; ///< 一阶lambda
+	const f64 lam = config.lambda; ///< L1 lambda
 	const u32 min_support = std::max<u32>(2, (u32)(config.min_support * n_train)); ///< 最小支持度
 
-	std::vector<Candidate> candidates; ///< 挖掘出的模式
+	std::vector<Candidate> candidates; ///< FIM枚举的候选
 	candidates.reserve(context.fim_range.size());
 	for (u32 r : context.fim_range) { // push候选规则
 		u32 support = ruleset.rules[r].coverage.count();
@@ -117,8 +117,8 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 		return a.support > b.support;
 	});
 
-	std::multimap<double, Rule> new_rules; ///< 本层的新规则
-	f64 cur_min_gain = 0.0; ///< 当前堆中最小的gain
+	std::multimap<f64, Rule> new_rules; ///< 本层的新规则
+	f64 cur_min_gain = 0.0; ///< 当前保留的规则中最小的gain
 	u32 no_improve = 0; ///< 用来标记是否无提升
 
 	// 清理context
@@ -176,7 +176,7 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 				new_rules.erase(new_rules.begin());
 			}
 
-			// (如果预算已经用完了的话)检查第budget条规则的gain是否发生变化(堆一直不发生变化就是要早停)
+			// (如果预算已经用完了的话)检查第budget条规则的gain是否发生变化(一直不发生变化就是要早停)
 			if (prev_size < config.budget) {
 				no_improve = 0;
 			} else if (new_rules.begin()->first == cur_min_gain) {
