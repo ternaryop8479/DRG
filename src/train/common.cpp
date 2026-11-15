@@ -10,6 +10,14 @@
 
 namespace lrmt {
 
+bool matches(const RuleSet &rs, const BinSet &bs, u32 rid, u32 sample) {
+	const Rule &r = rs.rules[rid];
+	if (r.literal != INVALID_NUM) {
+		return bs.bin_at(sample, r.begin_feat) == r.literal;
+	}
+	return matches(rs, bs, r.lparent, sample) && matches(rs, bs, r.rparent, sample);
+}
+
 f64 compute_metric(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, MetricFunction metric) {
 	if (task == TaskType::Binary) { // 二分类，把原始predictions变成sigmoid概率
 		std::vector<f64> probs(n);
