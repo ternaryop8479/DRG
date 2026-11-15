@@ -70,7 +70,8 @@ namespace {
 
 } // namespace
 
-RuleSet train(const TrainingConfig &config, const BinSet &binset) {
+RuleSet train(const TrainingConfig &config_in, const BinSet &binset) {
+	TrainingConfig config = config_in; ///< 拷贝一份config副本
 	RuleSet ruleset; ///< 模型最终的规则集(result)
 	LayerContext context; ///< 层上下文
 	if (!initialize(config, binset, ruleset, context)) {
