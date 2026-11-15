@@ -1,0 +1,63 @@
+/**
+ * @file common.h
+ * @brief 训练通用算法&数据结构声明
+ * @node 此处声明的数据结构等内容不仅限于train模块自身使用
+ * @author ternaryop8479
+ * @date 2026-11-15
+ */
+
+#ifndef LRMT_INCLUDE_TRAIN_COMMON_H
+#define LRMT_INCLUDE_TRAIN_COMMON_H
+
+#include "lrmt/basic/bitset.h"
+#include "lrmt/basic/types.h"
+#include "lrmt/train/binset.h"
+#include <vector>
+
+namespace lrmt {
+
+// 通用算法&数据结构
+
+/**
+ * @brief 规则DAG的节点
+ */
+struct Rule {
+	u32 lparent; ///< 左父节点，即组成该规则的第一个组件规则
+	u32 rparent; ///< 右父节点，即组成该规则的第二个组件规则
+	BitSet coverage; ///< 该规则的覆盖
+	u32 literal = INVALID_NUM; ///< literal不为INVALID_NUM的时候，当前Rule为字面量，literal存储该字面量的bin index
+	u32 begin_feat; ///< 规则的第一个feat的feat index
+	u32 end_feat; ///< 规则的最后一个feat的feat index
+};
+
+/**
+ * @brief 训练输出的规则集(包含规则DAG&权重)
+ */
+struct RuleSet {
+	std::vector<Rule> rules; ///< 规则数据
+	std::vector<double> w; ///< 每条规则的权重，二分类或回归任务下w为朴素一维数组，多分类则为多维数组，宽度为类别数
+	std::vector<f64> base; ///< 全局截距
+};
+
+/**
+ * @brief 每层之间用于不同训练步骤间传递数据的上下文
+ */
+struct LayerContext {
+	std::vector<u32> fim_range; ///< 用来标记需要参与本层FIM的Rule Index
+	std::vector<Rule> new_rules; ///< 本层新挖掘出的规则
+	std::vector<f64> new_rules_w; ///< 本层新挖掘出的规则的权重
+};
+
+/**
+ * @brief 检查行号为sample的样本是否匹配节点索引为rule_index的规则
+ * @param ruleset 模型规则集
+ * @param binset 模型分桶集合
+ * @param rule_index 规则在规则DAG中对应的节点编号
+ * @param sample 样本行号
+ * @return 样本是否匹配规则，匹配则返回true，否则为false
+ */
+bool matches(const RuleSet &ruleset, const BinSet &binset, u32 rule_index, u32 sample);
+
+} // namespace lrmt
+
+#endif // LRMT_INCLUDE_TRAIN_COMMON_H
