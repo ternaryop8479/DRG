@@ -13,7 +13,7 @@
 
 namespace lrmt {
 
-bool initialize(const BinSet &binset, TrainingConfig &config, RuleSet &ruleset, LayerContext &context) {
+bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context) {
 	assert(binset.num_features() != 0);
 	if (config.layers == 0) {
 		config.layers = std::max(1u, (u32)(4.0 * std::log2((f64)binset.num_features())));

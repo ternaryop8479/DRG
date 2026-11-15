@@ -22,7 +22,7 @@ namespace lrmt {
  * @param[out] context 首层的LayerContext
  * @return 是否初始化成功，初始化成功则返回true，反之返回false
  */
-bool initialize(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
+bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
 
 } // namespace lrmt
 
