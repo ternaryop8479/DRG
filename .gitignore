@@ -1,6 +1,7 @@
 # LSP配置
 .clang*
 .cache/
+__cmake_systeminformation/
 
 # Hidden or deprecated or experiments
 .hidden/
