@@ -10,8 +10,10 @@
 #define LRMT_INCLUDE_TRAIN_COMMON_H
 
 #include "lrmt/basic/bitset.h"
+#include "lrmt/basic/metric.h"
 #include "lrmt/basic/types.h"
 #include "lrmt/train/binset.h"
+#include "lrmt/train/config.h"
 #include <vector>
 
 namespace lrmt {
@@ -57,6 +59,18 @@ struct LayerContext {
  * @return 样本是否匹配规则，匹配则返回true，否则为false
  */
 bool matches(const RuleSet &ruleset, const BinSet &binset, u32 rule_index, u32 sample);
+
+/**
+ * @brief 对原始predictions进行输出变换后计算metric
+ * @param[in] predictions 当前模型对每个样本(的每类)的预测，行代表样本，纵代表当前模型(对各类的)预测
+ * @param[in] labels 每个样本的标签
+ * @param[in] n 样本数
+ * @param[in] k predictions每个样本的预测维度，二分类/回归为1维，多分类维度数等于类别数
+ * @param[in] task 任务类型(二分类/多分类/回归)
+ * @param[in] metric metric评估函数(callback)
+ * @return 当前模型在给定predictions上的metric
+ */
+f64 compute_metric(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, MetricFunction metric);
 
 } // namespace lrmt
 
