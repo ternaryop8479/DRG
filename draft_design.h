@@ -183,7 +183,7 @@ bool initialize(const BinSet &binset, TrainingConfig &config, RuleSet &ruleset, 
 void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
 
 // 每层迭代
-void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
+void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
 
 // 后处理(清除无用规则位图、固化Rule、初始化下一层LayerContext等)
 void layer_postprocess(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
