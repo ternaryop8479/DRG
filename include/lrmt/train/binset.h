@@ -2,7 +2,7 @@
  * @file binset.h
  * @brief 分桶逻辑与数据结构声明
  * @author ternaryop8479
- * @date 2026-11-14
+ * @date 2026-11-20
  */
 
 #ifndef LRMT_INCLUDE_TRAIN_BINSET_H
