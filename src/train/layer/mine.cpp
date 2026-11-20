@@ -6,8 +6,10 @@
  */
 
 #include "lrmt/train/layer/mine.h"
+#include "lrmt/utils/logs.h"
 #include <cmath>
 #include <map>
+#include <string>
 #include <vector>
 
 namespace lrmt {
@@ -126,6 +128,7 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 	context.new_rules_w.clear();
 
 	// 执行搜索
+	u32 node_count = 0;
 	for (size_t i = 0; i < candidates.size() && no_improve < config.fim_patience; ++i) {
 		const Rule &rule_i = ruleset.rules[candidates[i].rule_id]; ///< alias
 		for (size_t j = i + 1; j < candidates.size() && no_improve < config.fim_patience; ++j) {
@@ -166,6 +169,8 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 			new_rule.coverage = std::move(new_coverage);
 			new_rules.emplace(gain, std::move(new_rule));
 
+			++node_count;
+
 			// 规则已经emplace了，如果禁用预算了就直接跳过Top-K削减和早停
 			if (config.budget == 0) {
 				continue;
@@ -187,6 +192,9 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 
 			cur_min_gain = new_rules.begin()->first;
 		}
+	}
+	if (no_improve >= config.fim_patience) {
+		log_info("        mine early stopped. " + std::to_string(node_count) + " nodes searched.");
 	}
 
 	// 写入新规则
