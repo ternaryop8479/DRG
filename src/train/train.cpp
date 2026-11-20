@@ -100,13 +100,13 @@ RuleSet train(const TrainingConfig &config_in, const BinSet &binset) {
 		f64 metric = evaluate_model(binset, config, ruleset); ///< 对当前模型评估metric
 		bool improved = std::isnan(best_metric) || ((config.metric_direction == MetricDirection::Greater) ? (metric > best_metric + config.epsilon) : (metric < best_metric - config.epsilon));
 		no_improve += !improved;
+		no_improve = (improved) ? 0 : no_improve;
 
 		log_info(":: layer " + std::to_string(layer) + " summary:\n    candidate=" + std::to_string(candidate) + ", mined=" + std::to_string(mined) + ", new=" + std::to_string(new_rule) + ", metric=" + std::to_string(metric) + (!improved ? "(no improve)" : "") + ", no_improve=" + std::to_string(no_improve));
 
 		if (improved) {
 			best_metric = metric;
 			best_rule_count = (u32)ruleset.rules.size();
-			no_improve = 0;
 		} else if (no_improve >= config.layer_patience) {
 			break;
 		}

@@ -209,13 +209,13 @@ int lbfgs_callback::progress(void *inst, const lbfgsfloatval_t *x,
 		? (metric > param->best_metric + param->config->epsilon)
 		: (metric < param->best_metric - param->config->epsilon);
 	param->no_improve += !improved;
+	param->no_improve = (improved) ? 0 : param->no_improve;
 
 	log_info("        lbfgs eval: iter=" + std::to_string(k_iter) + ", metric=" + std::to_string(metric) + (!improved ? "(no improve)" : "") + ", no_improve=" + std::to_string(param->no_improve));
 
 	if (improved) {
 		param->best_metric = metric;
 		param->best_x.assign(x, x + n);
-		param->no_improve = 0;
 	} else if (param->no_improve >= param->config->lbfgs_patience) {
 		param->early_stopped = true; // 这里原本是只有早停了才回滚所以标记了一下，但是后来改成始终回滚到最优一次迭代了，所以这里没有用
 									 // 但是我懒得删qwq
