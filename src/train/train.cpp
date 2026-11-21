@@ -2,11 +2,12 @@
  * @file train.cpp
  * @brief 训练编排接口实现
  * @author ternaryop8479
- * @date 2026-11-15
+ * @date 2026-11-21
  */
 
 #include "lrmt/train/train.h"
 #include "lrmt/train/common.h"
+#include "lrmt/train/config.h"
 #include "lrmt/train/initialize.h"
 #include "lrmt/train/layer/lbfgs.h"
 #include "lrmt/train/layer/mine.h"
@@ -94,7 +95,16 @@ RuleSet train(const TrainingConfig &config_in, const BinSet &binset) {
 		u32 mined = context.new_rules.size();
 		layer_lbfgs(config, binset, ruleset, context);
 		u32 new_rule = 0;
-		for(u32 i = 0; i < context.new_rules_w.size(); context.new_rules_w[i++] != 0.0 ? ++new_rule : 0);
+		for (u32 r = 0; r < context.new_rules.size(); ++r) {
+			const u32 k = (config.task == TaskType::Multiclass) ? config.classes : 1;
+			const f64 *wr = &context.new_rules_w[(size_t)r * k];
+			for (u32 c = 0; c < k; ++c) {
+				if (wr[c] != 0.0) {
+					++new_rule;
+					break;
+				}
+			}
+		}
 		layer_postprocess(config, binset, ruleset, context);
 
 		f64 metric = evaluate_model(binset, config, ruleset); ///< 对当前模型评估metric
