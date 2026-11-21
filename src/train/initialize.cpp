@@ -2,7 +2,7 @@
  * @file initialize.cpp
  * @brief 训练数据初始化方法实现
  * @author ternaryop8479
- * @date 2026-11-15
+ * @date 2026-11-21
  */
 
 #include "lrmt/train/initialize.h"

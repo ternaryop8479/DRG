@@ -2,7 +2,7 @@
  * @file lbfgs.cpp
  * @brief libLBFGS相关的代码实现和callback实现
  * @author ternaryop8479
- * @date 2026-11-15
+ * @date 2026-11-21
  */
 
 #include "lrmt/train/layer/lbfgs.h"
