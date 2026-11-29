@@ -111,6 +111,16 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 		param.best_metric = NAN;
 		param.best_x.assign(x.size(), 0.0);
 
+		{ // 计算Huber阈值
+			std::vector<f64> f0((size_t)n_train * k);
+			for (u32 i = 0; i < n_train; ++i) {
+				for (u32 c = 0; c < k; ++c) {
+					f0[(size_t)i * k + c] = ruleset.base[c];
+				}
+			}
+			param.delta = compute_huber_delta(f0.data(), param.y_train.data(), n_train, k, config.task, config.huber_q);
+		}
+
 		{ // 初始权重评估
 			std::fill(param.f_val.begin(), param.f_val.end(), 0.0);
 			for (u32 q = 0; q < param.n_val; ++q) {

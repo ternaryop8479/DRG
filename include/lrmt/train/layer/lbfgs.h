@@ -37,6 +37,7 @@ struct LBFGSParam {
 	u32 n_new = 0; ///< 本层参与调参的新规则数
 	u32 n_train = 0; ///< 训练集样本数
 	u32 n_val = 0; ///< 验证集样本数
+	f64 delta = 1.0; ///< Huber稳健化阈值
 	std::vector<f32> y_train; ///< 训练集样本标签
 	std::vector<f32> y_val; ///< 验证集样本标签
 

@@ -58,17 +58,22 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 	for (u32 i = 0; i < n_train; ++i) {
 		label[i] = binset.label(tr[i]);
 	}
+	const f64 delta = compute_huber_delta(f_train.data(), label.data(), n_train, k, config.task, config.huber_q); ///< Huber阈值
 	std::vector<f64> g_train((size_t)n_train * k, 0.0), h_train((size_t)n_train * k, 0.0);
 	if (config.task == TaskType::Binary) {
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 p = 1.0 / (1.0 + std::exp(-f_train[i]));
-			g_train[i] = p - label[i];
-			h_train[i] = std::max(0.01, p * (1.0 - p));
+			f64 r = std::fabs(p - (f64)label[i]);
+			f64 w = (r <= delta) ? 1.0 : delta / r;
+			g_train[i] = w * (p - label[i]);
+			h_train[i] = std::max(0.01, w * p * (1.0 - p));
 		}
 	} else if (config.task == TaskType::Regression) {
 		for (u32 i = 0; i < n_train; ++i) {
-			g_train[i] = f_train[i] - label[i];
-			h_train[i] = 1.0;
+			f64 r = std::fabs(f_train[i] - (f64)label[i]);
+			f64 w = (r <= delta) ? 1.0 : delta / r;
+			g_train[i] = w * (f_train[i] - label[i]);
+			h_train[i] = w;
 		}
 	} else { // Multiclass
 		std::vector<f64> p(k);

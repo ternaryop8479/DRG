@@ -75,13 +75,18 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 	if (param->config->task == TaskType::Binary) {
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 p = 1.0 / (1.0 + std::exp(-param->f_train[i]));
-			param->p_train[i] = p - param->y_train[i];
+			f64 r = std::fabs(p - (f64)param->y_train[i]);
+			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
+			param->p_train[i] = w * (p - param->y_train[i]);
 		}
 	} else if (param->config->task == TaskType::Regression) {
 		for (u32 i = 0; i < n_train; ++i) {
-			param->p_train[i] = param->f_train[i] - param->y_train[i];
+			f64 e = param->f_train[i] - (f64)param->y_train[i];
+			f64 r = std::fabs(e);
+			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
+			param->p_train[i] = w * e;
 		}
-	} else {
+	} else { // Multiclass
 		std::vector<f64> p(k);
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 *z = &param->f_train[(size_t)i * k];
@@ -120,13 +125,16 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 	if (param->config->task == TaskType::Binary) {
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 p = 1.0 / (1.0 + std::exp(-param->f_train[i]));
+			f64 r = std::fabs(p - (f64)param->y_train[i]);
 			p = std::max(1e-15, std::min(1.0 - 1e-15, p));
-			loss -= param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p);
+			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber w
+			loss -= w * (param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p));
 		}
 	} else if (param->config->task == TaskType::Regression) {
 		for (u32 i = 0; i < n_train; ++i) {
-			f64 e = param->f_train[i] - param->y_train[i];
-			loss += 0.5 * e * e;
+			f64 e = param->f_train[i] - (f64)param->y_train[i];
+			f64 ae = std::fabs(e);
+			loss += (ae <= param->delta) ? 0.5 * e * e : param->delta * ae - 0.5 * param->delta * param->delta;
 		}
 	} else { // Multiclass
 		std::vector<f64> p(k);
@@ -261,6 +269,42 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
 	}
 	param.best_metric = NAN;
 	param.best_x.assign(n_var, 0.0);
+
+	{ // 计算Huber阈值
+		std::fill(param.f_train.begin(), param.f_train.end(), 0.0);
+		for (u32 r = 0; r < param.n_stable; ++r) {
+			const Rule &rule = ruleset.rules[r];
+			if (rule.coverage.empty()) {
+				continue;
+			}
+
+			const f64 *wr = &ruleset.w[(size_t)r * k];
+			bool any_nz = false;
+			for (u32 c = 0; c < k; ++c) {
+				if (wr[c] != 0.0) {
+					any_nz = true;
+					break;
+				}
+			}
+			if (!any_nz) {
+				continue;
+			}
+
+			for (u32 i = rule.coverage.next(0); i != INVALID_NUM; i = rule.coverage.next(i + 1)) {
+				for (u32 c = 0; c < k; ++c) {
+					param.f_train[(size_t)i * k + c] += wr[c];
+				}
+			}
+		}
+
+		for (u32 i = 0; i < param.n_train; ++i) {
+			for (u32 c = 0; c < k; ++c) {
+				param.f_train[(size_t)i * k + c] += ruleset.base[c];
+			}
+		}
+
+		param.delta = compute_huber_delta(param.f_train.data(), param.y_train.data(), param.n_train, k, config.task, config.huber_q);
+	}
 
 	{ // 构建初始参数(base)
 		const std::vector<u32> &va = binset.val_rows();

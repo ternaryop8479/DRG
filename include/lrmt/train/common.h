@@ -72,6 +72,18 @@ bool matches(const RuleSet &ruleset, const BinSet &binset, u32 rule_index, u32 s
  */
 f64 compute_metric(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, MetricFunction metric);
 
+/**
+ * @brief 计算Huber稳健化的delta阈值
+ * @param[in] predictions 当前模型对每个样本(的每类)的预测，行代表样本，纵代表当前模型(对各类的)预测
+ * @param[in] labels 每个样本的标签
+ * @param[in] n 样本数
+ * @param[in] k predictions每个样本的预测维度，二分类/回归为1维，多分类维度数等于类别数
+ * @param[in] task 任务类型(二分类/多分类/回归)
+ * @param[in] q Huber分位数，<=0表示禁用
+ * @return Huber损失的分段阈值delta，其中多分类恒返回1，禁用时返回正无穷
+ */
+f64 compute_huber_delta(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, f64 q);
+
 } // namespace lrmt
 
 #endif // LRMT_INCLUDE_TRAIN_COMMON_H

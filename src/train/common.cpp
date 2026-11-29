@@ -49,4 +49,46 @@ f64 compute_metric(const f64 *predictions, const f32 *labels, u32 n, u32 k, Task
 	return metric(probs.data(), labels, n, k);
 }
 
+f64 compute_huber_delta(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, f64 q) {
+	if (task == TaskType::Multiclass) { // 多分类不使用Huber
+		return 1.0;
+	}
+	if (q <= 0.0 || n == 0) { // 禁用Huber
+		return INFINITY;
+	}
+	if (q > 1.0) {
+		q = 1.0;
+	}
+
+	// 残差的绝对值
+	std::vector<f64> absr(n);
+	if (task == TaskType::Binary) {
+		for (u32 i = 0; i < n; ++i) {
+			f64 p = 1.0 / (1.0 + std::exp(-predictions[(size_t)i * k]));
+			absr[i] = std::fabs(p - (f64)labels[i]);
+		}
+	} else { // 回归
+		for (u32 i = 0; i < n; ++i) {
+			absr[i] = std::fabs(predictions[(size_t)i * k] - (f64)labels[i]);
+		}
+	}
+
+	// delta = absr的q分位数
+	u32 idx = (u32)((f64)q * (f64)(n - 1));
+	std::nth_element(absr.begin(), absr.begin() + idx, absr.end());
+	f64 delta = absr[idx];
+
+	f64 mean = 0.0;
+	for (f64 v : absr) {
+		mean += v;
+	}
+	mean /= n;
+	f64 var = 0.0;
+	for (f64 v : absr) {
+		var += (v - mean) * (v - mean);
+	}
+
+	return std::max(delta, 0.01 * std::sqrt(var / n));
+}
+
 } // namespace lrmt

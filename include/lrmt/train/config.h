@@ -46,6 +46,7 @@ struct TrainingConfig {
 	u32 max_linesearch = 40; ///< 每次外层迭代线搜索回溯上限
 	f32 lambda = 3.0f; ///< L1 Lambda
 	f32 epsilon = 1e-4f; ///< 梯度收敛容差
+	f32 huber_q = 0.9f; ///< Huber稳健化分位数，值域[0, 1]，设为0(或<=0)则禁用，越小则被视为离群(降权)的样本越多
 
 	// Metric配置
 	MetricFunction metric_function = BuiltinMetrics::ROC_AUC; ///< metric评估函数
