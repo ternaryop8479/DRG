@@ -160,7 +160,13 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 			}
 			f64 gain = 0.0; ///< 新规则的Gain
 			for (u32 c = 0; c < k; ++c) {
-				gain += G[c] * G[c] / (H[c] + lam);
+				f64 a = std::fabs(G[c]) - lam;
+				if (a > 0.0) {
+					gain += a * a / H[c];
+				}
+			}
+			if (gain <= 0.0) {
+				continue;
 			}
 
 			u32 prev_size = new_rules.size(); ///< 规则emplace前，new_rules的大小
