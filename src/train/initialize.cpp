@@ -146,13 +146,7 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 		lbfgsfloatval_t fx;
 		int result = lbfgs((int)x.size(), x.data(), &fx, lbfgs_callback::evaluate, lbfgs_callback::progress, &param, &lbfgs_config);
 		(void)fx; // meishayong
-		if (result != LBFGS_SUCCESS && result != LBFGS_STOP) {
-			if (result == LBFGS_ALREADY_MINIMIZED) {
-				log_warn_error("::[WARN] lbfgs: " + std::string(lbfgs_strerror(result)));
-			} else {
-				log_warn_error("::[ERROR] lbfgs failed (" + std::to_string(result) + "): " + std::string(lbfgs_strerror(result)));
-			}
-		}
+		log_lbfgs_result(result);
 
 		if (!param.best_x.empty()) {
 			for (size_t i = 0; i < x.size(); ++i) {

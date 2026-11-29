@@ -362,13 +362,7 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
 	lbfgsfloatval_t fx;
 	int result = lbfgs((int)n_var, x.data(), &fx, lbfgs_callback::evaluate, lbfgs_callback::progress, &param, &lbfgs_config);
 	(void)fx; // meishayong
-	if (result != LBFGS_SUCCESS && result != LBFGS_STOP) {
-		if (result == LBFGS_ALREADY_MINIMIZED) {
-			log_warn_error("::[WARN] lbfgs: " + std::string(lbfgs_strerror(result)));
-		} else {
-			log_warn_error("::[ERROR] lbfgs failed (" + std::to_string(result) + "): " + std::string(lbfgs_strerror(result)));
-		}
-	}
+	log_lbfgs_result(result);
 
 	if (!param.best_x.empty()) { ///< 不管是否早停都取最优轮
 		for (u32 i = 0; i < n_var; ++i) {
@@ -380,6 +374,34 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
 		for (u32 c = 0; c < k; ++c) {
 			context.new_rules_w[(size_t)r * k + c] = x[r * k + c];
 		}
+	}
+}
+
+void log_lbfgs_result(int retval) {
+	switch (retval) {
+	// 正常退出
+	case LBFGS_SUCCESS:
+	case LBFGS_STOP:
+	case LBFGS_ALREADY_MINIMIZED:
+		break;
+
+	// DEBUG
+	case LBFGSERR_MAXIMUMITERATION:
+	case LBFGSERR_MAXIMUMLINESEARCH:
+		log_debug("::[DEBUG] lbfgs (" + std::to_string(retval) + "): " + std::string(lbfgs_strerror(retval)));
+		break;
+
+	// WARN
+	case LBFGSERR_CANCELED:
+	case LBFGSERR_ROUNDING_ERROR:
+	case LBFGSERR_MINIMUMSTEP:
+	case LBFGSERR_WIDTHTOOSMALL:
+		log_warn_error("::[WARN] lbfgs (" + std::to_string(retval) + "): " + std::string(lbfgs_strerror(retval)));
+		break;
+
+	default: // ERROR
+		log_warn_error("::[ERROR] lbfgs failed (" + std::to_string(retval) + "): " + std::string(lbfgs_strerror(retval)));
+		break;
 	}
 }
 

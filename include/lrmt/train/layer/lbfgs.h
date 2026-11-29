@@ -92,6 +92,12 @@ namespace lbfgs_callback {
  */
 void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
 
+/**
+ * @brief 根据libLBFGS库lbfgs()的返回值输出日志(error/warn/debug)
+ * @param[in] retval lbfgs()的返回值
+ */
+void log_lbfgs_result(int retval);
+
 } // namespace lrmt
 
 #endif // LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H
