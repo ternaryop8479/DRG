@@ -42,9 +42,11 @@ struct LBFGSParam {
 	std::vector<f32> y_val; ///< 验证集样本标签
 
 	// workspace
+	std::vector<f64> stable_f_train; ///< 不包含新规则的模型(base+w_已优化完成的规则)对训练集的预测
+	std::vector<f64> stable_f_val; ///< 不包含新规则的模型(base+w_已优化完成的规则)对验证集的预测
 	std::vector<f64> f_train; ///< 训练集各个样本的预测
-	std::vector<f64> p_train; ///< 训练集各个样本的残差
 	std::vector<f64> f_val; ///< 验证集各个样本的预测
+	std::vector<f64> p_train; ///< 训练集各个样本的残差
 
 	// 早停相关状态
 	std::vector<f64> best_x; ///< 验证集metric最优时的x数组(即参与优化的规则(对每类)的权重)，用来手动回滚

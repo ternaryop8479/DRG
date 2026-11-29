@@ -8,7 +8,6 @@
 #include "lrmt/train/initialize.h"
 #include "lbfgs.h"
 #include "lrmt/train/layer/lbfgs.h"
-#include "lrmt/utils/logs.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -97,9 +96,7 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 		param.n_new = total_bins;
 		param.n_train = n_train;
 		param.n_val = binset.num_val();
-		param.f_train.assign((size_t)n_train * k, 0.0);
-		param.p_train.assign((size_t)n_train * k, 0.0);
-		param.f_val.assign((size_t)param.n_val * k, 0.0);
+		param.f_train.resize((size_t)n_train * k, 0.0);
 		param.y_train.resize(n_train);
 		param.y_val.resize(param.n_val);
 		for (u32 i = 0; i < n_train; ++i) {
@@ -108,29 +105,28 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 		for (u32 i = 0; i < param.n_val; ++i) {
 			param.y_val[i] = binset.label(binset.val_rows()[i]);
 		}
-		param.best_metric = NAN;
-		param.best_x.assign(x.size(), 0.0);
 
-		{ // 计算Huber阈值
-			std::vector<f64> f0((size_t)n_train * k);
-			for (u32 i = 0; i < n_train; ++i) {
-				for (u32 c = 0; c < k; ++c) {
-					f0[(size_t)i * k + c] = ruleset.base[c];
-				}
+		// 初始化训练集及验证集base
+		param.stable_f_train.assign((size_t)n_train * k, 0.0);
+		for (u32 i = 0; i < n_train; ++i) {
+			for (u32 c = 0; c < k; ++c) {
+				param.stable_f_train[(size_t)i * k + c] = ruleset.base[c];
 			}
-			param.delta = compute_huber_delta(f0.data(), param.y_train.data(), n_train, k, config.task, config.huber_q);
+		}
+		param.stable_f_val.assign((size_t)param.n_val * k, 0.0);
+		for (u32 i = 0; i < param.n_val; ++i) {
+			for (u32 c = 0; c < k; ++c) {
+				param.stable_f_val[(size_t)i * k + c] = ruleset.base[c];
+			}
 		}
 
-		{ // 初始权重评估
-			std::fill(param.f_val.begin(), param.f_val.end(), 0.0);
-			for (u32 q = 0; q < param.n_val; ++q) {
-				for (u32 c = 0; c < k; ++c) {
-					param.f_val[(size_t)q * k + c] = ruleset.base[c];
-				}
-			}
-			param.best_metric = compute_metric(param.f_val.data(), param.y_val.data(), param.n_val, k, config.task, config.metric_function);
-			param.best_x = x;
-		}
+		// 计算Huber阈值
+		param.delta = compute_huber_delta(param.stable_f_train.data(), param.y_train.data(), n_train, k, config.task, config.huber_q);
+
+		// f_val & best
+		param.f_val = param.stable_f_val;
+		param.best_metric = compute_metric(param.f_val.data(), param.y_val.data(), param.n_val, k, config.task, config.metric_function);
+		param.best_x = x;
 
 		lbfgs_parameter_t lbfgs_config;
 		lbfgs_parameter_init(&lbfgs_config);

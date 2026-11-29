@@ -19,37 +19,11 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 
 	// alias
 	const u32 k = param->k, n_train = param->n_train;
-	const RuleSet &ruleset = *param->ruleset;
+	// const RuleSet &ruleset = *param->ruleset; ///< Unused
 	const std::vector<Rule> &new_rules = *param->new_rules;
 
-	std::fill(param->f_train.begin(), param->f_train.end(), 0.0);
-
-	// 计算param->f_train(即模型当前对各个样本(和各类)的预测)
-	for (u32 r = 0; r < param->n_stable; ++r) { // 非本层新规则
-		const Rule &rule = ruleset.rules[r];
-		if (rule.coverage.empty()) {
-			continue;
-		}
-
-		const f64 *wr = &ruleset.w[(size_t)r * k];
-		bool any_nz = false;
-		for (u32 c = 0; c < k; ++c) {
-			if (wr[c] != 0.0) {
-				any_nz = true;
-				break;
-			}
-		}
-		if (!any_nz) {
-			continue;
-		}
-
-		for (u32 i = rule.coverage.next(0); i != INVALID_NUM; i = rule.coverage.next(i + 1)) {
-			for (u32 c = 0; c < k; ++c) {
-				param->f_train[(size_t)i * k + c] += wr[c];
-			}
-		}
-	}
-
+	// 当前模型对训练集的预测
+	std::copy(param->stable_f_train.begin(), param->stable_f_train.end(), param->f_train.begin());
 	for (u32 r = 0; r < param->n_new; ++r) { // 本层新规则
 		const Rule &rule = new_rules[r];
 		if (rule.coverage.empty()) {
@@ -61,12 +35,6 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			for (u32 c = 0; c < k; ++c) {
 				param->f_train[(size_t)i * k + c] += wr[c];
 			}
-		}
-	}
-
-	for (u32 i = 0; i < n_train; ++i) {
-		for (u32 c = 0; c < k; ++c) {
-			param->f_train[(size_t)i * k + c] += ruleset.base[c];
 		}
 	}
 
@@ -169,37 +137,8 @@ int lbfgs_callback::progress(void *inst, const lbfgsfloatval_t *x,
 	const u32 k = param->k, n_val = param->n_val;
 	const std::vector<u32> &va = param->binset->val_rows();
 
-	// 初始化param->f_val(即验证集上的预测矩阵)
-	std::fill(param->f_val.begin(), param->f_val.end(), 0.0);
-	for (u32 q = 0; q < n_val; ++q) {
-		for (u32 c = 0; c < k; ++c) {
-			param->f_val[(size_t)q * k + c] = param->ruleset->base[c];
-		}
-	}
-
-	// 计算param->f_val(对验证集进行预测)
-	for (u32 r = 0; r < param->n_stable; ++r) { // 前层的规则
-		const f64 *wr = &param->ruleset->w[(size_t)r * k];
-
-		bool any_nz = false;
-		for (u32 c = 0; c < k; ++c) {
-			if (wr[c] != 0.0) {
-				any_nz = true;
-				break;
-			}
-		}
-		if (!any_nz) {
-			continue;
-		}
-
-		for (u32 q = 0; q < n_val; ++q) {
-			if (matches(*param->ruleset, *param->binset, r, va[q])) {
-				for (u32 c = 0; c < k; ++c) {
-					param->f_val[(size_t)q * k + c] += wr[c];
-				}
-			}
-		}
-	}
+	// 当前模型对验证集的预测
+	std::copy(param->stable_f_val.begin(), param->stable_f_val.end(), param->f_val.begin());
 	for (u32 r = 0; r < param->n_new; ++r) { // 本层的新规则
 		const Rule &rule = (*param->new_rules)[r];
 		const f64 *wr = x + r * k;
@@ -256,9 +195,6 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
 	param.n_new = nf;
 	param.n_train = binset.num_train();
 	param.n_val = binset.num_val();
-	param.f_train.assign((size_t)param.n_train * k, 0.0);
-	param.p_train.assign((size_t)param.n_train * k, 0.0);
-	param.f_val.assign((size_t)param.n_val * k, 0.0);
 	param.y_train.resize(param.n_train);
 	param.y_val.resize(param.n_val);
 	for (u32 i = 0; i < param.n_train; ++i) {
@@ -267,86 +203,82 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
 	for (u32 i = 0; i < param.n_val; ++i) {
 		param.y_val[i] = binset.label(binset.val_rows()[i]);
 	}
-	param.best_metric = NAN;
-	param.best_x.assign(n_var, 0.0);
 
-	{ // 计算Huber阈值
-		std::fill(param.f_train.begin(), param.f_train.end(), 0.0);
-		for (u32 r = 0; r < param.n_stable; ++r) {
-			const Rule &rule = ruleset.rules[r];
-			if (rule.coverage.empty()) {
-				continue;
-			}
-
-			const f64 *wr = &ruleset.w[(size_t)r * k];
-			bool any_nz = false;
-			for (u32 c = 0; c < k; ++c) {
-				if (wr[c] != 0.0) {
-					any_nz = true;
-					break;
-				}
-			}
-			if (!any_nz) {
-				continue;
-			}
-
-			for (u32 i = rule.coverage.next(0); i != INVALID_NUM; i = rule.coverage.next(i + 1)) {
-				for (u32 c = 0; c < k; ++c) {
-					param.f_train[(size_t)i * k + c] += wr[c];
-				}
-			}
+	// 已优化完成的规则对训练集的预测
+	param.stable_f_train.assign((size_t)param.n_train * k, 0.0);
+	for (u32 r = 0; r < param.n_stable; ++r) {
+		const Rule &rule = ruleset.rules[r];
+		if (rule.coverage.empty()) {
+			continue;
 		}
 
+		const f64 *wr = &ruleset.w[(size_t)r * k];
+		bool any_nz = false;
+		for (u32 c = 0; c < k; ++c) {
+			if (wr[c] != 0.0) {
+				any_nz = true;
+				break;
+			}
+		}
+		if (!any_nz) {
+			continue;
+		}
+
+		for (u32 i = rule.coverage.next(0); i != INVALID_NUM; i = rule.coverage.next(i + 1)) {
+			for (u32 c = 0; c < k; ++c) {
+				param.stable_f_train[(size_t)i * k + c] += wr[c];
+			}
+		}
+	}
+	for (u32 c = 0; c < k; ++c) {
 		for (u32 i = 0; i < param.n_train; ++i) {
-			for (u32 c = 0; c < k; ++c) {
-				param.f_train[(size_t)i * k + c] += ruleset.base[c];
-			}
+			param.stable_f_train[(size_t)i * k + c] += ruleset.base[c];
 		}
-
-		param.delta = compute_huber_delta(param.f_train.data(), param.y_train.data(), param.n_train, k, config.task, config.huber_q);
 	}
 
-	{ // 构建初始参数(base)
-		const std::vector<u32> &va = binset.val_rows();
+	// 已优化完成的规则对验证集的预测
+	param.stable_f_val.assign((size_t)param.n_val * k, 0.0);
+	const std::vector<u32> &va = binset.val_rows();
+	for (u32 q = 0; q < param.n_val; ++q) {
+		for (u32 c = 0; c < k; ++c) {
+			param.stable_f_val[(size_t)q * k + c] = ruleset.base[c];
+		}
+	}
+	for (u32 r = 0; r < param.n_stable; ++r) {
+		const Rule &rule = ruleset.rules[r];
+		if (rule.coverage.empty()) {
+			continue;
+		}
 
-		std::fill(param.f_val.begin(), param.f_val.end(), 0.0);
+		const f64 *wr = &ruleset.w[(size_t)r * k];
+		bool any_nz = false;
+		for (u32 c = 0; c < k; ++c) {
+			if (wr[c] != 0.0) {
+				any_nz = true;
+				break;
+			}
+		}
+		if (!any_nz) {
+			continue;
+		}
+
 		for (u32 q = 0; q < param.n_val; ++q) {
-			for (u32 c = 0; c < k; ++c) {
-				param.f_val[(size_t)q * k + c] = ruleset.base[c];
-			}
-		}
-
-		for (u32 r = 0; r < (u32)ruleset.rules.size(); ++r) {
-			const Rule &rule = ruleset.rules[r];
-			if (rule.coverage.empty()) {
-				continue;
-			}
-
-			const f64 *wr = &ruleset.w[(size_t)r * k];
-
-			bool any_nz = false;
-			for (u32 c = 0; c < k; ++c) {
-				if (wr[c] != 0.0) {
-					any_nz = true;
-					break;
-				}
-			}
-			if (!any_nz) {
-				continue;
-			}
-
-			for (u32 q = 0; q < param.n_val; ++q) {
-				if (matches(ruleset, binset, r, va[q])) {
-					for (u32 c = 0; c < k; ++c) {
-						param.f_val[(size_t)q * k + c] += wr[c];
-					}
+			if (matches(ruleset, binset, r, va[q])) {
+				for (u32 c = 0; c < k; ++c) {
+					param.stable_f_val[(size_t)q * k + c] += wr[c];
 				}
 			}
 		}
-
-		param.best_metric = compute_metric(param.f_val.data(), param.y_val.data(), param.n_val, k, config.task, config.metric_function);
-		param.best_x = x;
 	}
+
+	// 计算Huber阈值
+	param.f_train = param.stable_f_train;
+	param.delta = compute_huber_delta(param.f_train.data(), param.y_train.data(), param.n_train, k, config.task, config.huber_q);
+
+	// f_val & best
+	param.f_val = param.stable_f_val;
+	param.best_metric = compute_metric(param.f_val.data(), param.y_val.data(), param.n_val, k, config.task, config.metric_function);
+	param.best_x.assign(n_var, 0.0);
 
 	lbfgs_parameter_t lbfgs_config;
 	lbfgs_parameter_init(&lbfgs_config);
