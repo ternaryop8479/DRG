@@ -2,7 +2,7 @@
  * @file lbfgs.h
  * @brief libLBFGS相关的代码封装和callback
  * @author ternaryop8479
- * @date 2026-11-15
+ * @date 2026-11-29
  */
 
 #ifndef LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H

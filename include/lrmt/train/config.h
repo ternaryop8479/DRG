@@ -2,7 +2,7 @@
  * @file config.h
  * @brief 训练配置&超参数结构体声明
  * @author ternaryop8479
- * @date 2026-11-14
+ * @date 2026-11-29
  */
 
 #ifndef LRMT_INCLUDE_TRAIN_CONFIG_H
