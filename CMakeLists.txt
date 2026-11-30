@@ -22,6 +22,7 @@ set(CMAKE_C_STANDARD_REQUIRED   ON)
 set(LRMT_SOURCES
     src/basic/bitset.cpp
     src/basic/metric.cpp
+	src/basic/trie.cpp
 
     src/train/layer/lbfgs.cpp
     src/train/layer/mine.cpp
