@@ -29,6 +29,9 @@ constexpr bool IS_LITTLE_ENDIAN = false;
 #endif
 
 // 大小端序转换
+inline u16 to_le16(u16 k) {
+	return IS_LITTLE_ENDIAN ? k : __builtin_bswap16(k);
+}
 inline u32 to_le32(u32 k) {
 	return IS_LITTLE_ENDIAN ? k : __builtin_bswap32(k);
 }
@@ -37,6 +40,10 @@ inline u64 to_le64(u64 k) {
 }
 
 // 序列化过程中的字段读写
+inline void append_u16(std::string &s, u16 k) {
+	k = to_le16(k);
+	s.append(reinterpret_cast<const char *>(&k), 2);
+}
 inline void append_u32(std::string &s, u32 k) {
 	k = to_le32(k);
 	s.append(reinterpret_cast<const char *>(&k), 4);
@@ -50,6 +57,17 @@ inline void append_f32(std::string &s, f32 k) {
 	u32 bits;
 	std::memcpy(&bits, &k, 4); // 浮点数需要用memcpy拷裸内存成u32处理
 	append_u32(s, bits);
+}
+inline void append_f64(std::string &s, f64 k) {
+	static_assert(sizeof(f64) == 8, "f64 must be 8 bytes.");
+	u64 bits;
+	std::memcpy(&bits, &k, 8);
+	append_u64(s, bits);
+}
+inline u16 read_u16(const char *p) {
+	u16 k;
+	std::memcpy(&k, p, 2);
+	return to_le16(k);
 }
 inline u32 read_u32(const char *p) {
 	u32 k;
@@ -65,6 +83,12 @@ inline f32 read_f32(const char *p) {
 	u32 bits = read_u32(p);
 	f32 k;
 	std::memcpy(&k, &bits, 4);
+	return k;
+}
+inline f64 read_f64(const char *p) {
+	u64 bits = read_u64(p);
+	f64 k;
+	std::memcpy(&k, &bits, 8);
 	return k;
 }
 

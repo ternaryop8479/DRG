@@ -8,11 +8,68 @@
 #ifndef LRMT_INCLUDE_BASIC_TRIE_H
 #define LRMT_INCLUDE_BASIC_TRIE_H
 
+#include "lrmt/basic/serialize.h"
 #include "lrmt/basic/types.h"
 #include <algorithm>
+#include <cstddef>
+#include <cstring>
+#include <string>
+#include <type_traits>
 #include <vector>
 
 namespace lrmt {
+
+const std::string LRMT_SETTRIE_MAGIC = "LRMT_SETTRIE_MGC_A"; ///< SetTrie序列化魔数(A依旧代表第A版设计)
+
+// 序列化用的一些封装以及表头
+namespace trie_serializing {
+
+	template <typename T>
+	inline void append_elem(std::string &s, T v) {
+		if constexpr (std::is_same_v<T, u16>) {
+			append_u16(s, v);
+		} else if constexpr (std::is_same_v<T, u32>) {
+			append_u32(s, v);
+		} else if constexpr (std::is_same_v<T, u64>) {
+			append_u64(s, v);
+		} else if constexpr (std::is_same_v<T, f32>) {
+			append_f32(s, v);
+		} else if constexpr (std::is_same_v<T, f64>) {
+			append_f64(s, v);
+		} else {
+			static_assert(sizeof(T) == 0, "Unsupported element type for SetTrie serialization");
+		}
+	}
+
+	template <typename T>
+	inline T read_elem(const char *p) {
+		if constexpr (std::is_same_v<T, u16>) {
+			return read_u16(p);
+		} else if constexpr (std::is_same_v<T, u32>) {
+			return read_u32(p);
+		} else if constexpr (std::is_same_v<T, u64>) {
+			return read_u64(p);
+		} else if constexpr (std::is_same_v<T, f32>) {
+			return read_f32(p);
+		} else if constexpr (std::is_same_v<T, f64>) {
+			return read_f64(p);
+		} else {
+			static_assert(sizeof(T) == 0, "Unsupported element type for SetTrie deserialization");
+		}
+	}
+
+	// 序列化用的表头结构
+	struct __attribute__((packed)) Serialized {
+		u32 num_nodes; ///< nodes_的元素数
+		u32 num_edges; ///< edge_key_/edge_child_的元素数
+		u32 num_entries; ///< values_的元素数
+		u32 key_size; ///< sizeof(KeyT) (用来在反序列化时校验模板参数)
+		u32 weight_size; ///< sizeof(WeightT) (用来在反序列化时校验模板参数)
+	};
+	static_assert(sizeof(Serialized) == 20, "Unknown serializing format");
+	static_assert(offsetof(Serialized, key_size) == 12, "Unknown serializing layout");
+
+} // namespace trie_serializing
 
 /**
  * @brief 加权子集Trie树(给定若干个集合和一个全集，求是该全集子集的集合权重和)
@@ -37,6 +94,19 @@ public:
 	 * @return 全集所有匹配子集权重之和
 	 */
 	WeightT query(const KeyT *sorted_set, u32 n) const;
+
+	/**
+	 * @brief 序列化当前SetTrie
+	 * @return 序列化后按字节存储的字符串
+	 */
+	std::string serialize() const;
+
+	/**
+	 * @brief 反序列化SetTrie
+	 * @param[in] s serialize()序列化后的字符串
+	 * @return 反序列化后的SetTrie，若格式有误则返回空SetTrie
+	 */
+	static SetTrie from_serialized(const std::string &s);
 
 	u32 num_nodes() const { ///< 获取Trie节点数
 		return (u32)nodes_.size();
@@ -214,6 +284,127 @@ WeightT SetTrie<KeyT, WeightT>::query(const KeyT *sorted_set, u32 n) const {
 	WeightT acc = WeightT(0);
 	dfs_weight_sum(0, 0, sorted_set, n, acc);
 	return acc;
+}
+
+template <typename KeyT, typename WeightT>
+std::string SetTrie<KeyT, WeightT>::serialize() const {
+	const u64 MAGIC_LENGTH = (u64)LRMT_SETTRIE_MAGIC.size();
+	const u64 nodes_count = (u64)nodes_.size();
+	const u64 edges_count = (u64)edge_key_.size();
+	const u64 entries_count = (u64)values_.size();
+
+	std::string s;
+	s.reserve(MAGIC_LENGTH + sizeof(trie_serializing::Serialized)
+		+ nodes_count * 12
+		+ edges_count * sizeof(KeyT)
+		+ edges_count * 4
+		+ entries_count * sizeof(WeightT));
+
+	s.append(LRMT_SETTRIE_MAGIC);
+
+	// 表头
+	append_u32(s, (u32)nodes_count);
+	append_u32(s, (u32)edges_count);
+	append_u32(s, (u32)entries_count);
+	append_u32(s, (u32)sizeof(KeyT));
+	append_u32(s, (u32)sizeof(WeightT));
+
+	// nodes_
+	for (const Node &n : nodes_) {
+		append_u32(s, n.edge_begin);
+		append_u32(s, n.edge_end);
+		append_u32(s, n.terminal_idx);
+	}
+
+	// edge_key_
+	for (KeyT k : edge_key_) {
+		trie_serializing::append_elem(s, k);
+	}
+
+	// edge_child_
+	for (u32 c : edge_child_) {
+		append_u32(s, c);
+	}
+
+	// values_
+	for (WeightT w : values_) {
+		trie_serializing::append_elem(s, w);
+	}
+
+	return s;
+}
+
+template <typename KeyT, typename WeightT>
+SetTrie<KeyT, WeightT> SetTrie<KeyT, WeightT>::from_serialized(const std::string &s) {
+	SetTrie out;
+
+	const u64 MAGIC_LENGTH = (u64)LRMT_SETTRIE_MAGIC.size();
+	const u64 total = (u64)s.size();
+
+	// check magic
+	if (total < (MAGIC_LENGTH + sizeof(trie_serializing::Serialized)) || std::memcmp(s.data(), LRMT_SETTRIE_MAGIC.data(), MAGIC_LENGTH) != 0) {
+		return out;
+	}
+
+	// 读表头
+	const char *header = s.data() + MAGIC_LENGTH;
+	const u32 num_nodes = read_u32(header + 0);
+	const u32 num_edges = read_u32(header + 4);
+	const u32 num_entries = read_u32(header + 8);
+	const u32 key_size = read_u32(header + 12);
+	const u32 weight_size = read_u32(header + 16);
+
+	// check模板参数类型
+	if (key_size != (u32)sizeof(KeyT)) {
+		return out;
+	}
+	if (weight_size != (u32)sizeof(WeightT)) {
+		return out;
+	}
+
+	// 校验总长度
+	const u64 expected = MAGIC_LENGTH + sizeof(trie_serializing::Serialized)
+		+ (u64)num_nodes * 12
+		+ (u64)num_edges * key_size
+		+ (u64)num_edges * 4
+		+ (u64)num_entries * weight_size;
+	if (total != expected) {
+		return out;
+	}
+
+	const char *p = header + sizeof(trie_serializing::Serialized); ///< 起始指针
+
+	// nodes_
+	out.nodes_.resize(num_nodes);
+	for (u32 i = 0; i < num_nodes; ++i) {
+		const char *q = p + (u64)i * 12;
+		out.nodes_[i].edge_begin = read_u32(q + 0);
+		out.nodes_[i].edge_end = read_u32(q + 4);
+		out.nodes_[i].terminal_idx = read_u32(q + 8);
+	}
+	p += (u64)num_nodes * 12;
+
+	// edge_key_
+	out.edge_key_.resize(num_edges);
+	for (u32 i = 0; i < num_edges; ++i) {
+		out.edge_key_[i] = trie_serializing::read_elem<KeyT>(p + (u64)i * key_size);
+	}
+	p += (u64)num_edges * key_size;
+
+	// edge_child_
+	out.edge_child_.resize(num_edges);
+	for (u32 i = 0; i < num_edges; ++i) {
+		out.edge_child_[i] = read_u32(p + (u64)i * 4);
+	}
+	p += (u64)num_edges * 4;
+
+	// values_
+	out.values_.resize(num_entries);
+	for (u32 i = 0; i < num_entries; ++i) {
+		out.values_[i] = trie_serializing::read_elem<WeightT>(p + (u64)i * weight_size);
+	}
+
+	return out;
 }
 
 } // namespace lrmt
