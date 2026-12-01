@@ -24,6 +24,8 @@ set(LRMT_SOURCES
     src/basic/metric.cpp
 	src/basic/trie.cpp
 
+	src/model/model.cpp
+
     src/train/layer/lbfgs.cpp
     src/train/layer/mine.cpp
     src/train/layer/postprocess.cpp
