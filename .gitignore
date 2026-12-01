@@ -3,6 +3,9 @@
 .cache/
 __cmake_systeminformation/
 
+# 编译输出
+build/
+
 # Hidden or deprecated or experiments
 .hidden/
 .deprecated/
