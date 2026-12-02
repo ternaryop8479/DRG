@@ -50,6 +50,10 @@ endif()
 add_library(drg ${_drg_lib_type} ${DRG_SOURCES})
 add_library(drg::drg ALIAS drg)
 
+# OpenMP
+find_package(OpenMP REQUIRED)
+target_link_libraries(drg PUBLIC OpenMP::OpenMP_CXX)
+
 # include
 target_include_directories(drg
     PUBLIC

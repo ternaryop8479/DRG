@@ -9,6 +9,7 @@
 #include "drg/utils/logs.h"
 #include "lbfgs.h"
 #include <cmath>
+#include <omp.h>
 #include <string>
 
 namespace drg {
@@ -47,6 +48,7 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 	f64 loss = 0.0;
 	param->p_train.assign((size_t)n_train * k, 0.0);
 	if (param->config->task == TaskType::Binary) {
+#pragma omp parallel for reduction(+ : loss) schedule(static)
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 p = 1.0 / (1.0 + std::exp(-param->f_train[i]));
 			f64 r = std::fabs(p - (f64)param->y_train[i]);
@@ -57,6 +59,7 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			loss -= w * (param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p));
 		}
 	} else if (param->config->task == TaskType::Regression) {
+#pragma omp parallel for reduction(+ : loss) schedule(static)
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 e = param->f_train[i] - (f64)param->y_train[i];
 			f64 r = std::fabs(e);
@@ -66,27 +69,32 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			loss += (r <= param->delta) ? 0.5 * e * e : param->delta * r - 0.5 * param->delta * param->delta;
 		}
 	} else { // Multiclass
-		std::vector<f64> p(k);
-		for (u32 i = 0; i < n_train; ++i) {
-			f64 *z = &param->f_train[(size_t)i * k];
-			f64 mx = *std::max_element(z, z + k), s = 0;
-			for (u32 c = 0; c < k; ++c) {
-				p[c] = std::exp(z[c] - mx);
-				s += p[c];
-			}
-			for (u32 c = 0; c < k; p[c++] /= s)
-				;
+#pragma omp parallel reduction(+ : loss)
+		{
+			std::vector<f64> p(k);
+#pragma omp for schedule(static)
+			for (u32 i = 0; i < n_train; ++i) {
+				f64 *z = &param->f_train[(size_t)i * k];
+				f64 mx = *std::max_element(z, z + k), s = 0;
+				for (u32 c = 0; c < k; ++c) {
+					p[c] = std::exp(z[c] - mx);
+					s += p[c];
+				}
+				for (u32 c = 0; c < k; p[c++] /= s)
+					;
 
-			u32 yi = (u32)param->y_train[i];
-			for (u32 c = 0; c < k; ++c) {
-				param->p_train[(size_t)i * k + c] = p[c] - (c == yi ? 1.0 : 0.0);
-			}
+				u32 yi = (u32)param->y_train[i];
+				for (u32 c = 0; c < k; ++c) {
+					param->p_train[(size_t)i * k + c] = p[c] - (c == yi ? 1.0 : 0.0);
+				}
 
-			loss -= yi < k ? std::log(std::max(LOG_CLIP, p[yi])) : 0.0;
+				loss -= yi < k ? std::log(std::max(LOG_CLIP, p[yi])) : 0.0;
+			}
 		}
 	}
 
 	std::fill(g, g + n, 0.0);
+#pragma omp parallel for schedule(dynamic)
 	for (u32 r = 0; r < param->n_new; ++r) {
 		const Rule &rule = new_rules[r];
 		if (rule.coverage.empty()) {
