@@ -5,13 +5,19 @@
  */
 
 #include "drg/train/layer/lbfgs.h"
-#include "lbfgs.h"
 #include "drg/basic/types.h"
 #include "drg/utils/logs.h"
+#include "lbfgs.h"
 #include <cmath>
 #include <string>
 
 namespace drg {
+
+namespace {
+
+	constexpr f64 LOG_CLIP = 1e-15; ///< ban log0
+
+}
 
 lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, lbfgsfloatval_t *g, const int n, lbfgsfloatval_t) {
 	LBFGSParam *param = static_cast<LBFGSParam *>(inst); ///< 输入参数
@@ -37,7 +43,8 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 		}
 	}
 
-	// Gradients
+	// Gradients & Loss
+	f64 loss = 0.0;
 	param->p_train.assign((size_t)n_train * k, 0.0);
 	if (param->config->task == TaskType::Binary) {
 		for (u32 i = 0; i < n_train; ++i) {
@@ -45,6 +52,9 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			f64 r = std::fabs(p - (f64)param->y_train[i]);
 			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
 			param->p_train[i] = w * (p - param->y_train[i]);
+
+			p = std::max(LOG_CLIP, std::min(1.0 - LOG_CLIP, p));
+			loss -= w * (param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p));
 		}
 	} else if (param->config->task == TaskType::Regression) {
 		for (u32 i = 0; i < n_train; ++i) {
@@ -52,6 +62,8 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			f64 r = std::fabs(e);
 			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
 			param->p_train[i] = w * e;
+
+			loss += (r <= param->delta) ? 0.5 * e * e : param->delta * r - 0.5 * param->delta * param->delta;
 		}
 	} else { // Multiclass
 		std::vector<f64> p(k);
@@ -69,6 +81,8 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			for (u32 c = 0; c < k; ++c) {
 				param->p_train[(size_t)i * k + c] = p[c] - (c == yi ? 1.0 : 0.0);
 			}
+
+			loss -= yi < k ? std::log(std::max(LOG_CLIP, p[yi])) : 0.0;
 		}
 	}
 
@@ -84,39 +98,6 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			for (u32 c = 0; c < k; ++c) {
 				gr[c] += param->p_train[(size_t)i * k + c];
 			}
-		}
-	}
-
-	// Loss
-	f64 loss = 0.0;
-	if (param->config->task == TaskType::Binary) {
-		for (u32 i = 0; i < n_train; ++i) {
-			f64 p = 1.0 / (1.0 + std::exp(-param->f_train[i]));
-			f64 r = std::fabs(p - (f64)param->y_train[i]);
-			p = std::max(1e-15, std::min(1.0 - 1e-15, p));
-			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber w
-			loss -= w * (param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p));
-		}
-	} else if (param->config->task == TaskType::Regression) {
-		for (u32 i = 0; i < n_train; ++i) {
-			f64 e = param->f_train[i] - (f64)param->y_train[i];
-			f64 ae = std::fabs(e);
-			loss += (ae <= param->delta) ? 0.5 * e * e : param->delta * ae - 0.5 * param->delta * param->delta;
-		}
-	} else { // Multiclass
-		std::vector<f64> p(k);
-		for (u32 i = 0; i < n_train; ++i) {
-			f64 *z = &param->f_train[(size_t)i * k];
-			f64 mx = *std::max_element(z, z + k), s = 0;
-			for (u32 c = 0; c < k; ++c) {
-				p[c] = std::exp(z[c] - mx);
-				s += p[c];
-			}
-			for (u32 c = 0; c < k; p[c++] /= s)
-				;
-
-			u32 yi = (u32)param->y_train[i];
-			loss -= yi < k ? std::log(std::max(1e-15, p[yi])) : 0.0;
 		}
 	}
 
