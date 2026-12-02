@@ -5,11 +5,11 @@
  * @date 2026-12-01
  */
 
-#include "lrmt/model/model.h"
+#include "drg/model/model.h"
 #include <cstddef>
 #include <cstring>
 
-namespace lrmt {
+namespace drg {
 
 namespace {
 
@@ -125,7 +125,7 @@ void Model::predict_batch(const f64 *raw, u32 n, f64 *out) const {
 }
 
 std::string Model::serialize() const {
-	std::string serialized = LRMT_MODEL_MAGIC;
+	std::string serialized = DRG_MODEL_MAGIC;
 
 	const std::string binset_bytes = binset_.serialize(); ///< 序列化BinSet
 
@@ -176,13 +176,13 @@ std::string Model::serialize() const {
 }
 
 Model Model::from_serialized(const std::string &s) {
-	const u64 MAGIC_LENGTH = (u64)LRMT_MODEL_MAGIC.size();
+	const u64 MAGIC_LENGTH = (u64)DRG_MODEL_MAGIC.size();
 	const u64 total = (u64)s.size();
 
 	Model model;
 
 	// check MAGIC
-	if (total < (MAGIC_LENGTH + sizeof(Serialized)) || std::memcmp(s.data(), LRMT_MODEL_MAGIC.data(), MAGIC_LENGTH) != 0) {
+	if (total < (MAGIC_LENGTH + sizeof(Serialized)) || std::memcmp(s.data(), DRG_MODEL_MAGIC.data(), MAGIC_LENGTH) != 0) {
 		return model;
 	}
 
@@ -242,4 +242,4 @@ Model Model::from_serialized(const std::string &s) {
 	return model;
 }
 
-} // namespace lrmt
+} // namespace drg

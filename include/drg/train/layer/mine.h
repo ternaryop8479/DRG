@@ -5,14 +5,14 @@
  * @date 2026-11-15
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_LAYER_MINE_H
-#define LRMT_INCLUDE_TRAIN_LAYER_MINE_H
+#ifndef DRG_INCLUDE_TRAIN_LAYER_MINE_H
+#define DRG_INCLUDE_TRAIN_LAYER_MINE_H
 
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 在每层内对指定范围的规则进行组合与挖掘，并输出一个增量规则集
@@ -23,6 +23,6 @@ namespace lrmt {
  */
 void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_LAYER_MINE_H
+#endif // DRG_INCLUDE_TRAIN_LAYER_MINE_H

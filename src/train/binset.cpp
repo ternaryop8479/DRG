@@ -5,15 +5,15 @@
  * @date 2026-11-30
  */
 
-#include "lrmt/train/binset.h"
-#include "lrmt/basic/serialize.h"
+#include "drg/train/binset.h"
+#include "drg/basic/serialize.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstring>
 
-namespace lrmt {
+namespace drg {
 
 namespace {
 
@@ -100,7 +100,7 @@ BinSet BinSet::from_raw(const f32 *features, const f32 *labels,
 }
 
 std::string BinSet::serialize() const {
-	std::string serialized = LRMT_BINSET_MAGIC;
+	std::string serialized = DRG_BINSET_MAGIC;
 
 	// 处理cuts_的每个内层std::vector<f32>的长度(字节)
 	std::vector<u64> lengths(num_features_);
@@ -143,7 +143,7 @@ std::string BinSet::serialize() const {
 }
 
 BinSet BinSet::from_serialized(const std::string &serialized_string) {
-	const u64 MAGIC_LENGTH = LRMT_BINSET_MAGIC.size(); ///< 魔数长度(字节)
+	const u64 MAGIC_LENGTH = DRG_BINSET_MAGIC.size(); ///< 魔数长度(字节)
 
 	BinSet binset;
 	binset.has_dataset_ = false;
@@ -152,7 +152,7 @@ BinSet BinSet::from_serialized(const std::string &serialized_string) {
 	const u64 total = serialized_string.size();
 
 	// 校验魔数
-	if (total < MAGIC_LENGTH || std::memcmp(base, LRMT_BINSET_MAGIC.data(), MAGIC_LENGTH) != 0) {
+	if (total < MAGIC_LENGTH || std::memcmp(base, DRG_BINSET_MAGIC.data(), MAGIC_LENGTH) != 0) {
 		return binset;
 	}
 
@@ -295,4 +295,4 @@ u32 BinSet::bin_at(u32 sample, u32 feature) const {
 	return bins_[(u64)sample * num_features_ + feature];
 }
 
-} // namespace lrmt
+} // namespace drg

@@ -5,15 +5,15 @@
  * @date 2026-11-14
  */
 
-#ifndef LRMT_INCLUDE_BASIC_BITSET_H
-#define LRMT_INCLUDE_BASIC_BITSET_H
+#ifndef DRG_INCLUDE_BASIC_BITSET_H
+#define DRG_INCLUDE_BASIC_BITSET_H
 
-#include "lrmt/basic/types.h"
+#include "drg/basic/types.h"
 #include <algorithm>
 #include <cassert>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 可变长bit集，同std::bitset
@@ -153,6 +153,6 @@ inline BitSet &BitSet::operator&=(const BitSet &b) {
 	return *this;
 }
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_BASIC_BITSET_H
+#endif // DRG_INCLUDE_BASIC_BITSET_H

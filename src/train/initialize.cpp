@@ -5,14 +5,14 @@
  * @date 2026-11-29
  */
 
-#include "lrmt/train/initialize.h"
+#include "drg/train/initialize.h"
 #include "lbfgs.h"
-#include "lrmt/train/layer/lbfgs.h"
+#include "drg/train/layer/lbfgs.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 
-namespace lrmt {
+namespace drg {
 
 bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context) {
 	assert(binset.num_features() != 0);
@@ -166,4 +166,4 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 	return true;
 }
 
-} // namespace lrmt
+} // namespace drg

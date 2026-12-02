@@ -5,15 +5,15 @@
  * @date 2026-11-14
  */
 
-#include "lrmt/basic/metric.h"
-#include "lrmt/basic/types.h"
+#include "drg/basic/metric.h"
+#include "drg/basic/types.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <utility>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
 namespace {
 
@@ -246,4 +246,4 @@ f64 BuiltinMetrics::R2_SCORE(const f64 *predictions, const f32 *labels, u32 n, u
 	return ss_tot < EPSILON64 ? (ss_res < EPSILON64 ? 1.0 : 0.0) : 1.0 - ss_res / ss_tot;
 }
 
-} // namespace lrmt
+} // namespace drg

@@ -5,10 +5,10 @@
  * @date 2026-11-29
  */
 
-#include "lrmt/train/common.h"
+#include "drg/train/common.h"
 #include <cmath>
 
-namespace lrmt {
+namespace drg {
 
 bool matches(const RuleSet &rs, const BinSet &bs, u32 rid, u32 sample) {
 	const Rule &r = rs.rules[rid];
@@ -91,4 +91,4 @@ f64 compute_huber_delta(const f64 *predictions, const f32 *labels, u32 n, u32 k,
 	return std::max(delta, 0.01 * std::sqrt(var / n));
 }
 
-} // namespace lrmt
+} // namespace drg

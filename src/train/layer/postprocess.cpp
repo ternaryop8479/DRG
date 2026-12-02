@@ -5,9 +5,9 @@
  * @date 2026-11-15
  */
 
-#include "lrmt/train/layer/postprocess.h"
+#include "drg/train/layer/postprocess.h"
 
-namespace lrmt {
+namespace drg {
 
 void layer_postprocess(const TrainingConfig &, const BinSet &binset, RuleSet &ruleset, LayerContext &context) {
 	const u32 k = ruleset.base.size(); ///< alias
@@ -65,4 +65,4 @@ void layer_postprocess(const TrainingConfig &, const BinSet &binset, RuleSet &ru
 	context.new_rules_w.clear();
 }
 
-} // namespace lrmt
+} // namespace drg

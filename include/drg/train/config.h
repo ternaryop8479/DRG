@@ -5,13 +5,13 @@
  * @date 2026-11-29
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_CONFIG_H
-#define LRMT_INCLUDE_TRAIN_CONFIG_H
+#ifndef DRG_INCLUDE_TRAIN_CONFIG_H
+#define DRG_INCLUDE_TRAIN_CONFIG_H
 
-#include "lrmt/basic/metric.h"
-#include "lrmt/basic/types.h"
+#include "drg/basic/metric.h"
+#include "drg/basic/types.h"
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 任务类型枚举
@@ -57,6 +57,6 @@ struct TrainingConfig {
 	u32 classes = 2; ///< 类别数，仅多分类起效
 };
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_CONFIG_H
+#endif // DRG_INCLUDE_TRAIN_CONFIG_H

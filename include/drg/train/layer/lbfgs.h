@@ -5,20 +5,20 @@
  * @date 2026-11-29
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H
-#define LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H
+#ifndef DRG_INCLUDE_TRAIN_LAYER_LBFGS_H
+#define DRG_INCLUDE_TRAIN_LAYER_LBFGS_H
 
-#include "lrmt/basic/types.h"
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
+#include "drg/basic/types.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
 #include <cmath>
 #include <vector>
 extern "C" {
 #include <lbfgs.h>
 }
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief libLBFGS的callback参数结构体
@@ -100,6 +100,6 @@ void layer_lbfgs(const TrainingConfig &config, const BinSet &binset, const RuleS
  */
 void log_lbfgs_result(int retval);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_LAYER_LBFGS_H
+#endif // DRG_INCLUDE_TRAIN_LAYER_LBFGS_H

@@ -5,12 +5,12 @@
  * @date 2026-11-14
  */
 
-#ifndef LRMT_INCLUDE_BASIC_METRIC_H
-#define LRMT_INCLUDE_BASIC_METRIC_H
+#ifndef DRG_INCLUDE_BASIC_METRIC_H
+#define DRG_INCLUDE_BASIC_METRIC_H
 
-#include "lrmt/basic/types.h"
+#include "drg/basic/types.h"
 
-namespace lrmt {
+namespace drg {
 
 using MetricFunction = f64 (*)(const f64 *predictions, const f32 *labels, u32 n, u32 classes); ///< Metric评估函数回调类型
 
@@ -42,6 +42,6 @@ struct BuiltinMetrics {
 	static f64 R2_SCORE(const f64 *predictions, const f32 *labels, u32 n, u32 classes); ///< R2 Score，迭代方向Greater
 };
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_BASIC_METRIC_H
+#endif // DRG_INCLUDE_BASIC_METRIC_H

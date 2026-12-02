@@ -5,11 +5,11 @@
  * @date 2026-11-30
  */
 
-#ifndef LRMT_INCLUDE_BASIC_TRIE_H
-#define LRMT_INCLUDE_BASIC_TRIE_H
+#ifndef DRG_INCLUDE_BASIC_TRIE_H
+#define DRG_INCLUDE_BASIC_TRIE_H
 
-#include "lrmt/basic/serialize.h"
-#include "lrmt/basic/types.h"
+#include "drg/basic/serialize.h"
+#include "drg/basic/types.h"
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
@@ -17,9 +17,9 @@
 #include <type_traits>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
-const std::string LRMT_SETTRIE_MAGIC = "LRMT_SETTRIE_MGC_A"; ///< SetTrie序列化魔数(A依旧代表第A版设计)
+const std::string DRG_SETTRIE_MAGIC = "DRG_SETTRIE_MGC_A"; ///< SetTrie序列化魔数(A依旧代表第A版设计)
 
 // 序列化用的一些封装以及表头
 namespace trie_serializing {
@@ -288,7 +288,7 @@ WeightT SetTrie<KeyT, WeightT>::query(const KeyT *sorted_set, u32 n) const {
 
 template <typename KeyT, typename WeightT>
 std::string SetTrie<KeyT, WeightT>::serialize() const {
-	const u64 MAGIC_LENGTH = (u64)LRMT_SETTRIE_MAGIC.size();
+	const u64 MAGIC_LENGTH = (u64)DRG_SETTRIE_MAGIC.size();
 	const u64 nodes_count = (u64)nodes_.size();
 	const u64 edges_count = (u64)edge_key_.size();
 	const u64 entries_count = (u64)values_.size();
@@ -300,7 +300,7 @@ std::string SetTrie<KeyT, WeightT>::serialize() const {
 		+ edges_count * 4
 		+ entries_count * sizeof(WeightT));
 
-	s.append(LRMT_SETTRIE_MAGIC);
+	s.append(DRG_SETTRIE_MAGIC);
 
 	// 表头
 	append_u32(s, (u32)nodes_count);
@@ -338,11 +338,11 @@ template <typename KeyT, typename WeightT>
 SetTrie<KeyT, WeightT> SetTrie<KeyT, WeightT>::from_serialized(const std::string &s) {
 	SetTrie out;
 
-	const u64 MAGIC_LENGTH = (u64)LRMT_SETTRIE_MAGIC.size();
+	const u64 MAGIC_LENGTH = (u64)DRG_SETTRIE_MAGIC.size();
 	const u64 total = (u64)s.size();
 
 	// check magic
-	if (total < (MAGIC_LENGTH + sizeof(trie_serializing::Serialized)) || std::memcmp(s.data(), LRMT_SETTRIE_MAGIC.data(), MAGIC_LENGTH) != 0) {
+	if (total < (MAGIC_LENGTH + sizeof(trie_serializing::Serialized)) || std::memcmp(s.data(), DRG_SETTRIE_MAGIC.data(), MAGIC_LENGTH) != 0) {
 		return out;
 	}
 
@@ -407,6 +407,6 @@ SetTrie<KeyT, WeightT> SetTrie<KeyT, WeightT>::from_serialized(const std::string
 	return out;
 }
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_BASIC_TRIE_H
+#endif // DRG_INCLUDE_BASIC_TRIE_H

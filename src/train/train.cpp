@@ -5,19 +5,19 @@
  * @date 2026-11-21
  */
 
-#include "lrmt/train/train.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
-#include "lrmt/train/initialize.h"
-#include "lrmt/train/layer/lbfgs.h"
-#include "lrmt/train/layer/mine.h"
-#include "lrmt/train/layer/postprocess.h"
-#include "lrmt/utils/logs.h"
+#include "drg/train/train.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
+#include "drg/train/initialize.h"
+#include "drg/train/layer/lbfgs.h"
+#include "drg/train/layer/mine.h"
+#include "drg/train/layer/postprocess.h"
+#include "drg/utils/logs.h"
 #include <cmath>
 #include <string>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
 namespace {
 
@@ -132,4 +132,4 @@ RuleSet train(const TrainingConfig &config_in, const BinSet &binset) {
 	return ruleset;
 }
 
-} // namespace lrmt
+} // namespace drg

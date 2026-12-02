@@ -5,14 +5,14 @@
  * @date 2026-11-15
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_LAYER_POSTPROCESS_H
-#define LRMT_INCLUDE_TRAIN_LAYER_POSTPROCESS_H
+#ifndef DRG_INCLUDE_TRAIN_LAYER_POSTPROCESS_H
+#define DRG_INCLUDE_TRAIN_LAYER_POSTPROCESS_H
 
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 在每层结尾对context和ruleset执行后处理，并生成下一层的LayerContext
@@ -23,6 +23,6 @@ namespace lrmt {
  */
 void layer_postprocess(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_LAYER_POSTPROCESS_H
+#endif // DRG_INCLUDE_TRAIN_LAYER_POSTPROCESS_H

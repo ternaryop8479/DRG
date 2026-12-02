@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(LRMT
+project(DRG
     LANGUAGES C CXX
 )
 
-option(LRMT_BUILD_SHARED "Build LRMT as a shared library (default: static)" OFF)
+option(DRG_BUILD_SHARED "Build DRG as a shared library (default: static)" OFF)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -19,7 +19,7 @@ set(CMAKE_C_STANDARD            11)
 set(CMAKE_C_STANDARD_REQUIRED   ON)
 
 # src
-set(LRMT_SOURCES
+set(DRG_SOURCES
     src/basic/bitset.cpp
     src/basic/metric.cpp
 	src/basic/trie.cpp
@@ -41,17 +41,17 @@ set(LRMT_SOURCES
 )
 
 # target
-if(LRMT_BUILD_SHARED)
-    set(_lrmt_lib_type SHARED)
+if(DRG_BUILD_SHARED)
+    set(_drg_lib_type SHARED)
 else()
-    set(_lrmt_lib_type STATIC)
+    set(_drg_lib_type STATIC)
 endif()
 
-add_library(lrmt ${_lrmt_lib_type} ${LRMT_SOURCES})
-add_library(lrmt::lrmt ALIAS lrmt)
+add_library(drg ${_drg_lib_type} ${DRG_SOURCES})
+add_library(drg::drg ALIAS drg)
 
 # include
-target_include_directories(lrmt
+target_include_directories(drg
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
@@ -61,14 +61,14 @@ target_include_directories(lrmt
 )
 
 # target properties
-set_target_properties(lrmt PROPERTIES
+set_target_properties(drg PROPERTIES
     POSITION_INDEPENDENT_CODE ON
-    OUTPUT_NAME               lrmt
+    OUTPUT_NAME               drg
 )
 
-target_compile_options(lrmt PRIVATE -Wall -Wextra)
+target_compile_options(drg PRIVATE -Wall -Wextra)
 
-target_compile_options(lrmt PRIVATE
+target_compile_options(drg PRIVATE
     $<$<CONFIG:Debug>:-O1>
     $<$<CONFIG:Debug>:-g3>
     $<$<CONFIG:Debug>:-fno-omit-frame-pointer>
@@ -78,17 +78,17 @@ target_compile_options(lrmt PRIVATE
     $<$<CONFIG:Release>:-flto=auto>
 )
 
-target_compile_options(lrmt INTERFACE
+target_compile_options(drg INTERFACE
     $<$<CONFIG:Debug>:-fsanitize=address,undefined>
 )
 
-target_link_options(lrmt PRIVATE
+target_link_options(drg PRIVATE
     $<$<CONFIG:Debug>:-fsanitize=address,undefined>
     $<$<CONFIG:Release>:-flto=auto>
 )
 
-if(NOT LRMT_BUILD_SHARED)
-    target_link_options(lrmt INTERFACE
+if(NOT DRG_BUILD_SHARED)
+    target_link_options(drg INTERFACE
         $<$<CONFIG:Debug>:-fsanitize=address,undefined>
         $<$<CONFIG:Release>:-flto=auto>
     )
@@ -96,16 +96,16 @@ endif()
 
 include(GNUInstallDirs)
 
-install(TARGETS lrmt
-    EXPORT  lrmtTargets
+install(TARGETS drg
+    EXPORT  drgTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(EXPORT lrmtTargets
-    FILE      lrmtTargets.cmake
-    NAMESPACE lrmt::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/lrmt
+install(EXPORT drgTargets
+    FILE      drgTargets.cmake
+    NAMESPACE drg::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/drg
 )

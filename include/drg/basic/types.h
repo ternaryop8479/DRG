@@ -5,10 +5,10 @@
  * @date 2026-09-26
  */
 
-#ifndef LRMT_INCLUDE_BASIC_TYPES_H
-#define LRMT_INCLUDE_BASIC_TYPES_H
+#ifndef DRG_INCLUDE_BASIC_TYPES_H
+#define DRG_INCLUDE_BASIC_TYPES_H
 
-namespace lrmt {
+namespace drg {
 
 // 基础类型
 typedef signed char i8;
@@ -30,6 +30,6 @@ constexpr f128 EPSILON128 = 1e-18l;
 constexpr u32 INVALID_NUM = ~0u;
 constexpr u64 INVALID_NUM64 = ~0ull;
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_BASIC_TYPES_H
+#endif // DRG_INCLUDE_BASIC_TYPES_H

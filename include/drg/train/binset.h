@@ -5,16 +5,16 @@
  * @date 2026-11-20
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_BINSET_H
-#define LRMT_INCLUDE_TRAIN_BINSET_H
+#ifndef DRG_INCLUDE_TRAIN_BINSET_H
+#define DRG_INCLUDE_TRAIN_BINSET_H
 
-#include "lrmt/basic/types.h"
+#include "drg/basic/types.h"
 #include <string>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
-const std::string LRMT_BINSET_MAGIC = "LRMT_BINSET_MGC_A"; ///< BinSet序列化魔数，A代表第A版设计(26进制)
+const std::string DRG_BINSET_MAGIC = "DRG_BINSET_MGC_A"; ///< BinSet序列化魔数，A代表第A版设计(26进制)
 
 /**
  * @brief 预处理后的桶集合，用于整合数据集相关操作
@@ -76,6 +76,6 @@ private:
 	std::vector<u32> val_rows_; ///< 验证集的标签/数据行编号
 };
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_BINSET_H
+#endif // DRG_INCLUDE_TRAIN_BINSET_H

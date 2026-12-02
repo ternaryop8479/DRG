@@ -5,14 +5,14 @@
  * @date 2026-11-15
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_INITIALIZE_H
-#define LRMT_INCLUDE_TRAIN_INITIALIZE_H
+#ifndef DRG_INCLUDE_TRAIN_INITIALIZE_H
+#define DRG_INCLUDE_TRAIN_INITIALIZE_H
 
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 初始化训练数据(即RuleSet及LayerContext和部分TrainingConfig中未设置的参数)用于首层学习
@@ -24,6 +24,6 @@ namespace lrmt {
  */
 bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_INITIALIZE_H
+#endif // DRG_INCLUDE_TRAIN_INITIALIZE_H

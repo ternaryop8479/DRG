@@ -6,17 +6,17 @@
  * @date 2026-11-29
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_COMMON_H
-#define LRMT_INCLUDE_TRAIN_COMMON_H
+#ifndef DRG_INCLUDE_TRAIN_COMMON_H
+#define DRG_INCLUDE_TRAIN_COMMON_H
 
-#include "lrmt/basic/bitset.h"
-#include "lrmt/basic/metric.h"
-#include "lrmt/basic/types.h"
-#include "lrmt/train/binset.h"
-#include "lrmt/train/config.h"
+#include "drg/basic/bitset.h"
+#include "drg/basic/metric.h"
+#include "drg/basic/types.h"
+#include "drg/train/binset.h"
+#include "drg/train/config.h"
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
 // 通用算法&数据结构
 
@@ -84,6 +84,6 @@ f64 compute_metric(const f64 *predictions, const f32 *labels, u32 n, u32 k, Task
  */
 f64 compute_huber_delta(const f64 *predictions, const f32 *labels, u32 n, u32 k, TaskType task, f64 q);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_COMMON_H
+#endif // DRG_INCLUDE_TRAIN_COMMON_H

@@ -5,14 +5,14 @@
  * @date 2026-11-29
  */
 
-#include "lrmt/train/layer/lbfgs.h"
+#include "drg/train/layer/lbfgs.h"
 #include "lbfgs.h"
-#include "lrmt/basic/types.h"
-#include "lrmt/utils/logs.h"
+#include "drg/basic/types.h"
+#include "drg/utils/logs.h"
 #include <cmath>
 #include <string>
 
-namespace lrmt {
+namespace drg {
 
 lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, lbfgsfloatval_t *g, const int n, lbfgsfloatval_t) {
 	LBFGSParam *param = static_cast<LBFGSParam *>(inst); ///< 输入参数
@@ -337,4 +337,4 @@ void log_lbfgs_result(int retval) {
 	}
 }
 
-} // namespace lrmt
+} // namespace drg

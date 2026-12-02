@@ -5,11 +5,11 @@
  * @date 2026-11-21
  */
 
-#include "lrmt/utils/logs.h"
+#include "drg/utils/logs.h"
 #include <atomic>
 #include <iostream>
 
-namespace lrmt {
+namespace drg {
 
 static void default_log_callback(const std::string &content) {
 	std::cerr << content << std::endl;
@@ -45,4 +45,4 @@ void log_debug(const std::string &content) {
 		callback(content);
 }
 
-} // namespace lrmt
+} // namespace drg

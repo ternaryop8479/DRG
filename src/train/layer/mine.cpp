@@ -5,14 +5,14 @@
  * @date 2026-11-29
  */
 
-#include "lrmt/train/layer/mine.h"
-#include "lrmt/utils/logs.h"
+#include "drg/train/layer/mine.h"
+#include "drg/utils/logs.h"
 #include <cmath>
 #include <map>
 #include <string>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
 void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSet &ruleset, LayerContext &context) {
 	// alias
@@ -216,4 +216,4 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 	context.new_rules_w.assign(context.new_rules.size() * k, 0.0);
 }
 
-} // namespace lrmt
+} // namespace drg

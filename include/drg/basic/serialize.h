@@ -5,18 +5,18 @@
  * @date 2026-11-30
  */
 
-#ifndef LRMT_INCLUDE_BASIC_SERIALIZE_H
-#define LRMT_INCLUDE_BASIC_SERIALIZE_H
+#ifndef DRG_INCLUDE_BASIC_SERIALIZE_H
+#define DRG_INCLUDE_BASIC_SERIALIZE_H
 
-#include "lrmt/basic/types.h"
+#include "drg/basic/types.h"
 #include <cstring>
 #include <string>
 
-namespace lrmt {
+namespace drg {
 
 // 不支持非GCC系编译器(你说是叭 MSVC小姐（）)
 #if !defined(__GNUC__)
-#error "LRMT only supports GCC series toolchains."
+#error "DRG only supports GCC series toolchains."
 #endif
 
 // 大小端序常量
@@ -92,6 +92,6 @@ inline f64 read_f64(const char *p) {
 	return k;
 }
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_BASIC_SERIALIZE_H
+#endif // DRG_INCLUDE_BASIC_SERIALIZE_H

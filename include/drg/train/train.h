@@ -5,14 +5,14 @@
  * @date 2026-11-15
  */
 
-#ifndef LRMT_INCLUDE_TRAIN_TRAIN_H
-#define LRMT_INCLUDE_TRAIN_TRAIN_H
+#ifndef DRG_INCLUDE_TRAIN_TRAIN_H
+#define DRG_INCLUDE_TRAIN_TRAIN_H
 
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
-#include "lrmt/train/config.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
+#include "drg/train/config.h"
 
-namespace lrmt {
+namespace drg {
 
 /**
  * @brief 训练流程编排
@@ -22,6 +22,6 @@ namespace lrmt {
  */
 RuleSet train(const TrainingConfig &config, const BinSet &binset);
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_TRAIN_TRAIN_H
+#endif // DRG_INCLUDE_TRAIN_TRAIN_H

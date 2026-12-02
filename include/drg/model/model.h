@@ -5,22 +5,22 @@
  * @date 2026-12-01
  */
 
-#ifndef LRMT_INCLUDE_MODEL_MODEL_H
-#define LRMT_INCLUDE_MODEL_MODEL_H
+#ifndef DRG_INCLUDE_MODEL_MODEL_H
+#define DRG_INCLUDE_MODEL_MODEL_H
 
-#include "lrmt/basic/trie.h"
-#include "lrmt/basic/types.h"
-#include "lrmt/train/binset.h"
-#include "lrmt/train/common.h"
+#include "drg/basic/trie.h"
+#include "drg/basic/types.h"
+#include "drg/train/binset.h"
+#include "drg/train/common.h"
 #include <string>
 #include <vector>
 
-namespace lrmt {
+namespace drg {
 
-const std::string LRMT_MODEL_MAGIC = "LRMT_MODEL_MGC_A"; ///< Model序列化魔数(A依旧代表第A版设计)
+const std::string DRG_MODEL_MAGIC = "DRG_MODEL_MGC_A"; ///< Model序列化魔数(A依旧代表第A版设计)
 
 /**
- * @brief LRMT模型(用来推理&持久化存储)类型声明
+ * @brief DRG模型(用来推理&持久化存储)类型声明
  */
 class Model {
 public:
@@ -95,6 +95,6 @@ private:
 	void expand_literals(const RuleSet &ruleset, u32 rule_index, std::vector<u32> &keys) const;
 };
 
-} // namespace lrmt
+} // namespace drg
 
-#endif // LRMT_INCLUDE_MODEL_MODEL_H
+#endif // DRG_INCLUDE_MODEL_MODEL_H
