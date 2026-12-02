@@ -2,7 +2,6 @@
  * @file train.h
  * @brief 训练接口编排
  * @author ternaryop8479
- * @date 2026-11-15
  */
 
 #ifndef DRG_INCLUDE_TRAIN_TRAIN_H

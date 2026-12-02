@@ -2,7 +2,6 @@
  * @file trie.h
  * @brief 加权子集Trie树
  * @author ternaryop8479
- * @date 2026-11-30
  */
 
 #ifndef DRG_INCLUDE_BASIC_TRIE_H

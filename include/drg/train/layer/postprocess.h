@@ -2,7 +2,6 @@
  * @file postprocess.h
  * @brief 每层后处理方法声明
  * @author ternaryop8479
- * @date 2026-11-15
  */
 
 #ifndef DRG_INCLUDE_TRAIN_LAYER_POSTPROCESS_H

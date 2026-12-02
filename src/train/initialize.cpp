@@ -2,7 +2,6 @@
  * @file initialize.cpp
  * @brief 训练数据初始化方法实现
  * @author ternaryop8479
- * @date 2026-11-29
  */
 
 #include "drg/train/initialize.h"

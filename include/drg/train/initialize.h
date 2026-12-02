@@ -2,7 +2,6 @@
  * @file initialize.h
  * @brief 初始化训练数据用的方法
  * @author ternaryop8479
- * @date 2026-11-15
  */
 
 #ifndef DRG_INCLUDE_TRAIN_INITIALIZE_H

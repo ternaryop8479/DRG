@@ -2,7 +2,6 @@
  * @file serialize.h
  * @brief 序列化用的一些接口
  * @author ternaryop8479
- * @date 2026-11-30
  */
 
 #ifndef DRG_INCLUDE_BASIC_SERIALIZE_H

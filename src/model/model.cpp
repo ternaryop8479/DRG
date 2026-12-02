@@ -2,7 +2,6 @@
  * @file model.cpp
  * @brief 模型(用来推理&持久化存储)实现
  * @author ternaryop8479
- * @date 2026-12-01
  */
 
 #include "drg/model/model.h"

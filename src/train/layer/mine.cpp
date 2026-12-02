@@ -2,7 +2,6 @@
  * @file mine.cpp
  * @brief 每层规则挖掘方法实现
  * @author ternaryop8479
- * @date 2026-11-29
  */
 
 #include "drg/train/layer/mine.h"

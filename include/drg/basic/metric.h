@@ -2,7 +2,6 @@
  * @file metric.h
  * @brief Metric回调函数及内建回调函数声明
  * @author ternaryop8479
- * @date 2026-11-14
  */
 
 #ifndef DRG_INCLUDE_BASIC_METRIC_H

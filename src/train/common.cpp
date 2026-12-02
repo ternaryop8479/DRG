@@ -2,7 +2,6 @@
  * @file common.cpp
  * @brief 训练通用算法&数据结构实现
  * @author ternaryop8479
- * @date 2026-11-29
  */
 
 #include "drg/train/common.h"

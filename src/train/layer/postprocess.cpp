@@ -2,7 +2,6 @@
  * @file postprocess.cpp
  * @brief 每层后处理方法实现
  * @author ternaryop8479
- * @date 2026-11-15
  */
 
 #include "drg/train/layer/postprocess.h"

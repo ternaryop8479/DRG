@@ -2,7 +2,6 @@
  * @file types.h
  * @brief 基础类型及常量封装
  * @author ternaryop8479
- * @date 2026-09-26
  */
 
 #ifndef DRG_INCLUDE_BASIC_TYPES_H

@@ -2,7 +2,6 @@
  * @file train.cpp
  * @brief 训练编排接口实现
  * @author ternaryop8479
- * @date 2026-11-21
  */
 
 #include "drg/train/train.h"

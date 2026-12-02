@@ -3,7 +3,6 @@
  * @brief 训练通用算法&数据结构声明
  * @node 此处声明的数据结构等内容不仅限于train模块自身使用
  * @author ternaryop8479
- * @date 2026-11-29
  */
 
 #ifndef DRG_INCLUDE_TRAIN_COMMON_H

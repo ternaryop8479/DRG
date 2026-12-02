@@ -2,7 +2,6 @@
  * @file model.h
  * @brief 模型(用来推理&持久化存储)声明
  * @author ternaryop8479
- * @date 2026-12-01
  */
 
 #ifndef DRG_INCLUDE_MODEL_MODEL_H

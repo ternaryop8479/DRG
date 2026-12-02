@@ -2,7 +2,6 @@
  * @file metric.cpp
  * @brief Metric回调函数实现
  * @author ternaryop8479
- * @date 2026-11-14
  */
 
 #include "drg/basic/metric.h"

@@ -2,7 +2,6 @@
  * @file binset.cpp
  * @brief 分桶逻辑与数据结构实现
  * @author ternaryop8479
- * @date 2026-11-30
  */
 
 #include "drg/train/binset.h"

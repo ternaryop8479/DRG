@@ -2,7 +2,6 @@
  * @file logs.cpp
  * @brief 日志及日志回调实现
  * @author ternaryop8479
- * @date 2026-11-21
  */
 
 #include "drg/utils/logs.h"

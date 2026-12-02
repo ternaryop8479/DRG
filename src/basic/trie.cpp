@@ -2,7 +2,6 @@
  * @file trie.cpp
  * @brief SetTrie显式实例化
  * @author ternaryop8479
- * @date 2026-11-30
  */
 
 #include "drg/basic/trie.h"

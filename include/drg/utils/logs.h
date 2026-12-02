@@ -4,7 +4,6 @@
  * @note 初始状态下，所有日志均处于开启状态，且回调使用std::cerr
  * @warn 日志回调不允许抛异常且不允许调用DRG API
  * @author ternaryop8479
- * @date 2026-11-21
  */
 
 #ifndef DRG_INCLUDE_UTILS_LOGS_H

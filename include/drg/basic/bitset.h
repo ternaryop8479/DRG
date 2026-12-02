@@ -2,7 +2,6 @@
  * @file bitset.h
  * @brief 位图数据结构声明
  * @author ternaryop8479
- * @date 2026-11-14
  */
 
 #ifndef DRG_INCLUDE_BASIC_BITSET_H
