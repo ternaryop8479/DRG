@@ -8,7 +8,7 @@
 
 namespace drg {
 
-void layer_postprocess(const TrainingConfig &, const BinSet &binset, RuleSet &ruleset, LayerContext &context) {
+void layer_postprocess(const TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, LayerContext &context) {
 	const u32 k = ruleset.base.size(); ///< alias
 
 	std::vector<u32> selected_new; ///< 本层被新挖掘出，且存在一个维度的权重不为0的规则
@@ -37,9 +37,9 @@ void layer_postprocess(const TrainingConfig &, const BinSet &binset, RuleSet &ru
 		}
 	}
 
-	// next_candidate = selected_global ∪ selected_global的组件规则(lparent ∪ rparent) ∪ 所有字面量规则
+	// next_candidate = selected_global ∪ selected_global的组件规则(lparent ∪ rparent)
 	std::vector<u32> next_candidate;
-	next_candidate.reserve(selected_global.size() * 3 + binset.total_bins()); // 这里每条规则最多能多产生3条候选(自己+l/rparent)
+	next_candidate.reserve(selected_global.size() * 3 + (config.mine_literals ? binset.total_bins() : 0)); // 这里每条规则最多能多产生3条候选(自己+l/rparent)
 	for (u32 g : selected_global) {
 		next_candidate.emplace_back(g);
 		const Rule &r = ruleset.rules[g];
@@ -48,9 +48,11 @@ void layer_postprocess(const TrainingConfig &, const BinSet &binset, RuleSet &ru
 			next_candidate.emplace_back(r.rparent);
 		}
 	}
-	for (u32 r = 0; r < binset.total_bins(); ++r) {
-		if (!ruleset.rules[r].coverage.empty()) {
-			next_candidate.emplace_back(r);
+	if (config.mine_literals) { // 把字面量规则也加入到下一层的候选中
+		for (u32 r = 0; r < binset.total_bins(); ++r) {
+			if (!ruleset.rules[r].coverage.empty()) {
+				next_candidate.emplace_back(r);
+			}
 		}
 	}
 

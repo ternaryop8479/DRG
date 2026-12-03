@@ -32,6 +32,7 @@ struct TrainingConfig {
 	f32 min_support = 0.005f; ///< 最小支持度
 	u32 budget = 10000; ///< 每层挖掘输出预算(每层FIM最多返回budget条新组合)
 	u32 fim_patience = 2000; ///< 连续搜索fim_patience个节点，候选堆顶gain仍未提高则早停
+	bool mine_literals = false; ///< 是否允许字面量规则(即仅由单个特征组成的规则)被无条件加入每层FIM的候选
 
 	// 层配置
 	u32 layers = 0; ///< 最大迭代层数，设置为0则会被自动调整为4*log_2(特征维度数)
