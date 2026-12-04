@@ -13,6 +13,7 @@
 #include "drg/basic/types.h"
 #include "drg/train/binset.h"
 #include "drg/train/config.h"
+#include <unordered_set>
 #include <vector>
 
 namespace drg {
@@ -47,6 +48,8 @@ struct LayerContext {
 	std::vector<u32> fim_range; ///< 用来标记需要参与本层FIM的Rule Index
 	std::vector<Rule> new_rules; ///< 本层新挖掘出的规则
 	std::vector<f64> new_rules_w; ///< 本层新挖掘出的规则的权重
+	std::unordered_set<u64> coverage_hashes; ///< 不含本层新规则的所有规则的覆盖哈希值的表，用来去除重复coverage
+	std::unordered_set<u64> new_coverage_hashes; ///< 本层所有新规则的覆盖哈希值的表
 };
 
 /**

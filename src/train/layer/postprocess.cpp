@@ -29,11 +29,16 @@ void layer_postprocess(const TrainingConfig &config, const BinSet &binset, RuleS
 	selected_global.reserve(selected_new.size());
 	ruleset.rules.reserve(ruleset.rules.size() + selected_new.size());
 	ruleset.w.reserve(ruleset.w.size() + selected_new.size() * (size_t)k);
-	for (u32 local : selected_new) {
+	context.coverage_hashes.reserve(context.coverage_hashes.size() + selected_new.size());
+	for (u32 nr : selected_new) {
+		// 更新下一层context的coverage_hashes
+		context.coverage_hashes.insert(context.new_rules[nr].coverage.hash());
+
+		// 更新ruleset
 		selected_global.emplace_back((u32)ruleset.rules.size());
-		ruleset.rules.emplace_back(std::move(context.new_rules[local]));
+		ruleset.rules.emplace_back(std::move(context.new_rules[nr]));
 		for (u32 c = 0; c < k; ++c) {
-			ruleset.w.emplace_back(context.new_rules_w[(size_t)local * k + c]);
+			ruleset.w.emplace_back(context.new_rules_w[(size_t)nr * k + c]);
 		}
 	}
 
@@ -64,6 +69,7 @@ void layer_postprocess(const TrainingConfig &config, const BinSet &binset, RuleS
 	context.fim_range = std::move(next_candidate);
 	context.new_rules.clear();
 	context.new_rules_w.clear();
+	context.new_coverage_hashes.clear();
 }
 
 } // namespace drg

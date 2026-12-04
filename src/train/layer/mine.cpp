@@ -145,11 +145,20 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 			if (new_support < min_support) { // 支持度剪枝
 				continue;
 			}
-			if (new_support == candidates[i].support || new_support == candidates[j].support) { // 闭集剪枝
+			if (new_support == candidates[i].support || new_support == candidates[j].support) { // 闭集剪枝(行为和后面的coverage去重相同，但是这样可以节省一次位图AND和位图构造)
 				continue;
 			}
 
 			BitSet new_coverage = rule_i.coverage & rule_j.coverage; ///< 新规则的覆盖
+
+			u64 new_hash = new_coverage.hash(); ///< 新规则覆盖的HashCode
+			if (context.coverage_hashes.count(new_hash)) { // 和历史规则的覆盖重复
+				continue;
+			}
+			if (!context.new_coverage_hashes.insert(new_hash).second) { // 本层已经构造过了覆盖相同的规则
+				continue;
+			}
+
 			std::vector<f64> G(k, 0.0), H(k, 0.0); ///< 新规则上损失函数的一阶/二阶导
 			for (u32 s = new_coverage.next(0); s != INVALID_NUM; s = new_coverage.next(s + 1)) {
 				for (u32 c = 0; c < k; ++c) {

@@ -5,8 +5,8 @@
  */
 
 #include "drg/train/initialize.h"
-#include "lbfgs.h"
 #include "drg/train/layer/lbfgs.h"
+#include "lbfgs.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -151,6 +151,16 @@ bool initialize(TrainingConfig &config, const BinSet &binset, RuleSet &ruleset, 
 
 		for (size_t i = 0; i < x.size(); ++i) {
 			ruleset.w[i] = x[i];
+		}
+	}
+
+	// 初始化coverage_hashes
+	context.coverage_hashes.clear();
+	context.new_coverage_hashes.clear();
+	context.coverage_hashes.reserve(total_bins);
+	for (u32 r = 0; r < total_bins; ++r) {
+		if (!ruleset.rules[r].coverage.empty()) {
+			context.coverage_hashes.insert(ruleset.rules[r].coverage.hash());
 		}
 	}
 
