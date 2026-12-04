@@ -34,6 +34,8 @@ public:
 	u32 count() const; ///< 获取BitSet中1的个数
 	bool empty() const; ///< 查询BitSet是否全部为0
 
+	u64 hash() const; ///< 获取BitSet的哈希值
+
 	u32 and_count(const BitSet &bitset) const; ///< 获取两个BitSet的交集中1的个数
 	bool and_count_ge(const BitSet &bitset, u32 threshold) const; ///< 判断两个BitSet交集中1的个数是否超过阈值
 
@@ -76,7 +78,7 @@ inline bool BitSet::test(u32 i) const {
 }
 
 inline u32 BitSet::next(u32 i) const {
-	if(i >= n_bits_) {
+	if (i >= n_bits_) {
 		return INVALID_NUM;
 	}
 	u32 wi = i >> 6;
