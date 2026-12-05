@@ -44,8 +44,8 @@ struct TrainingConfig {
 	u32 lbfgs_patience = 5; ///< 连续lbfgs_patience次评估无提升则早停
 	u32 m = 6; ///< 历史窗口大小
 	u32 max_linesearch = 40; ///< 每次外层迭代线搜索回溯上限
-	f32 lambda = 10.0f; ///< L1 Lambda
-	f32 epsilon = 1e-4f; ///< 梯度收敛容差
+	f32 lambda = 1.75e-3f; ///< L1 Lambda
+	f32 epsilon = 1e-5f; ///< 梯度收敛容差
 	f32 huber_q = 0.9f; ///< Huber稳健化分位数，值域[0, 1]，设为0(或<=0)则禁用，越小则被视为离群(降权)的样本越多
 
 	// Metric配置

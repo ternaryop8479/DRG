@@ -53,7 +53,7 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			f64 p = 1.0 / (1.0 + std::exp(-param->f_train[i]));
 			f64 r = std::fabs(p - (f64)param->y_train[i]);
 			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
-			param->p_train[i] = w * (p - param->y_train[i]);
+			param->p_train[i] = w * (p - param->y_train[i]) / (f64)n_train;
 
 			p = std::max(LOG_CLIP, std::min(1.0 - LOG_CLIP, p));
 			loss -= w * (param->y_train[i] * std::log(p) + (1.0 - param->y_train[i]) * std::log(1.0 - p));
@@ -64,7 +64,7 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 			f64 e = param->f_train[i] - (f64)param->y_train[i];
 			f64 r = std::fabs(e);
 			f64 w = (r <= param->delta) ? 1.0 : param->delta / r; ///< Huber权重
-			param->p_train[i] = w * e;
+			param->p_train[i] = w * e / (f64)n_train;
 
 			loss += (r <= param->delta) ? 0.5 * e * e : param->delta * r - 0.5 * param->delta * param->delta;
 		}
@@ -85,13 +85,14 @@ lbfgsfloatval_t lbfgs_callback::evaluate(void *inst, const lbfgsfloatval_t *x, l
 
 				u32 yi = (u32)param->y_train[i];
 				for (u32 c = 0; c < k; ++c) {
-					param->p_train[(size_t)i * k + c] = p[c] - (c == yi ? 1.0 : 0.0);
+					param->p_train[(size_t)i * k + c] = (p[c] - (c == yi ? 1.0 : 0.0)) / (f64)n_train;
 				}
 
 				loss -= yi < k ? std::log(std::max(LOG_CLIP, p[yi])) : 0.0;
 			}
 		}
 	}
+	loss /= (f64)n_train;
 
 	std::fill(g, g + n, 0.0);
 #pragma omp parallel for schedule(dynamic)

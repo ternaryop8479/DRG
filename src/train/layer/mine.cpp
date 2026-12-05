@@ -64,15 +64,15 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 			f64 p = 1.0 / (1.0 + std::exp(-f_train[i]));
 			f64 r = std::fabs(p - (f64)label[i]);
 			f64 w = (r <= delta) ? 1.0 : delta / r;
-			g_train[i] = w * (p - label[i]);
-			h_train[i] = std::max(0.01, w * p * (1.0 - p));
+			g_train[i] = w * (p - label[i]) / (f64)n_train;
+			h_train[i] = std::max(0.01, w * p * (1.0 - p)) / (f64)n_train;
 		}
 	} else if (config.task == TaskType::Regression) {
 		for (u32 i = 0; i < n_train; ++i) {
 			f64 r = std::fabs(f_train[i] - (f64)label[i]);
 			f64 w = (r <= delta) ? 1.0 : delta / r;
-			g_train[i] = w * (f_train[i] - label[i]);
-			h_train[i] = w;
+			g_train[i] = w * (f_train[i] - label[i]) / (f64)n_train;
+			h_train[i] = w / (f64)n_train;
 		}
 	} else { // Multiclass
 		std::vector<f64> p(k);
@@ -88,8 +88,8 @@ void layer_mine(const TrainingConfig &config, const BinSet &binset, const RuleSe
 
 			u32 yi = (u32)label[i];
 			for (u32 c = 0; c < k; ++c) {
-				g_train[(size_t)i * k + c] = p[c] - (c == yi ? 1.0 : 0.0);
-				h_train[(size_t)i * k + c] = std::max(0.01, p[c] * (1.0 - p[c]));
+				g_train[(size_t)i * k + c] = (p[c] - (c == yi ? 1.0 : 0.0)) / (f64)n_train;
+				h_train[(size_t)i * k + c] = std::max(0.01, p[c] * (1.0 - p[c])) / (f64)n_train;
 			}
 		}
 	}
